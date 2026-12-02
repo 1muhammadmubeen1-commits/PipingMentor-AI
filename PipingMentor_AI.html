@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PipingMentor AI — Local Working Edition</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f0;--card:#fff;--ink:#14231c;--mut:#5a6b62;--line:#cfd9d3;--g:#0e6b3a;--o:#d9731a}
+@media(prefers-color-scheme:dark){:root{--bg:#101a15;--card:#18261f;--ink:#e6efe9;--mut:#95a89d;--line:#2c3f35;--g:#4fc283;--o:#f09a4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:var(--g);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header b{font-size:1.2rem}header button{background:none;border:1px solid #fff;color:#fff}
+nav{display:flex;gap:2px;padding:0 12px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:4px solid transparent;color:var(--mut);padding:11px 10px;font-weight:600;cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--o)}
+main{max-width:940px;margin:0 auto;padding:18px 16px 60px}main.quiz-wide{max-width:1440px;width:96%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:0 0 12px}
+.card.warn,.warn{border-left:4px solid var(--o)}.muted{color:var(--mut);font-size:.92rem}.src{font-size:.92rem}.ok{color:var(--g);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;margin:0 6px 8px 0;max-width:100%}
+input,textarea,select{-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}input::placeholder,textarea::placeholder{-webkit-text-fill-color:var(--mut);color:var(--mut)}input[type=number]{width:150px}textarea{width:100%}input[type=radio],input[type=checkbox]{margin:0 6px 0 0}
+button{font:inherit;font-weight:600;background:var(--g);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+button.alt{background:none;color:var(--g);border:2px solid var(--g)}button:disabled{opacity:.45;cursor:not-allowed}
+label.ck{display:block;padding:4px 0}.step.off{opacity:.5}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}#login{max-width:380px;margin:12vh auto;padding:0 16px}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:top}table{width:100%;border-collapse:collapse}
+[hidden]{display:none!important}a.btn{display:inline-block;background:var(--g);color:#fff;border-radius:4px;padding:8px 14px;font-weight:600;text-decoration:none}
+.chat{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;height:calc(100vh - 210px);min-height:460px}
+.side{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}.side .list{overflow:auto;flex:1}
+.ci{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.ci.on{background:var(--bg);border-left:4px solid var(--g)}
+.ci .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci .a{display:flex;gap:12px;margin-top:2px}
+.ci .a button{background:none;color:var(--mut);padding:0;border:0;font-weight:400;text-decoration:underline;font-size:.82rem}
+.main2{display:flex;flex-direction:column;min-width:0;height:100%}.thread{flex:1;overflow:auto;padding:2px}
+.bub{background:var(--g);color:#fff;border-radius:14px 14px 2px 14px;padding:8px 13px;margin:10px 0 10px auto;max-width:80%;width:fit-content;white-space:pre-wrap}
+.askbar{display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--line);align-items:flex-end}.askbar textarea{margin:0;flex:1}
+#ctog{display:none;margin-bottom:8px}.late,.overdue{color:#b42318;font-weight:600}.due{color:var(--o);font-weight:600}
+.plan-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}.plan-metric{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0}.plan-metric .metric-label{color:var(--mut);font-size:.82rem;font-weight:600}.plan-metric .metric-value{font-size:1.55rem;font-weight:750;line-height:1.3;margin-top:4px}.plan-rec{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.plan-rec:hover{border-color:var(--g)}.plan-rec p{margin:4px 0 0}.plan-action{white-space:nowrap;flex-shrink:0}.plan-badge{display:inline-block;border-radius:999px;padding:3px 9px;border:1px solid var(--line);background:var(--bg);font-size:.82rem;font-weight:650}.plan-badge.overdue{background:#fff0ed;color:#b42318;border-color:#f2b8b2}.plan-badge.upcoming{color:var(--o)}.plan-highlight{outline:3px solid var(--o);outline-offset:2px}.roadmap-progress{margin:12px 0 18px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:6px}.roadmap-progress progress{display:block;width:100%;height:14px;margin-top:8px;accent-color:var(--g)}.roadmap-topic{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}.roadmap-topic label{flex:1;min-width:220px}.roadmap-status{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.78rem;font-weight:650;white-space:nowrap}.roadmap-status.completed{color:var(--g)}.roadmap-status.in-progress{color:var(--o)}.roadmap-status.locked{color:var(--mut)}.roadmap-doc-link{padding:5px 9px;font-size:.82rem;white-space:nowrap}.plan-feedback{border-left:5px solid var(--g)}
+@media(max-width:700px){.plan-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-rec{align-items:flex-start;flex-direction:column}.plan-action{align-self:flex-start}.chat{grid-template-columns:1fr;height:auto}.side{display:none;max-height:45vh}.side.open{display:flex}#ctog{display:inline-block}.main2{height:75vh}}
+a{color:var(--g)}details{margin-top:8px}.refbox{border-left:4px solid var(--g)}.page-badge{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:8px;font-size:.82rem;font-weight:600;color:var(--g)}
+
+/* Notebook Studio · MASEL palette */
+:root{--masel-green:#146c43;--masel-amber:#d97706}
+.nb-studio{display:grid;grid-template-columns:270px minmax(0,1fr) 480px;gap:14px;align-items:stretch}.nb-pane{max-height:calc(100vh - 245px);min-height:520px;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth}.nb-studio.sources-collapsed{grid-template-columns:64px minmax(0,1fr) 480px}.nb-studio.sources-collapsed .nb-sources-content{display:none}.nb-studio.focus-right{grid-template-columns:minmax(0,1fr)}.nb-studio.focus-right .nb-sources-pane,.nb-studio.focus-right .nb-center-pane{display:none}.nb-studio.focus-right .nb-pane-player{max-height:calc(100vh - 180px);min-height:70vh}.nb-sources-pane{transition:width .2s ease}.nb-doc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}.nb-doc-title{overflow-wrap:anywhere;font-weight:600}.nb-page-tag,.nb-month-tag{font-size:.72rem;color:var(--mut);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 7px}.nb-topic-card{color:var(--ink);display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:4px;background:var(--card);cursor:pointer}.nb-chat-user{margin:12px 0 5px auto;max-width:88%;padding:10px 13px;border-radius:14px 14px 3px 14px;background:#146c431a}.nb-chat-ai{margin:5px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px 14px 14px 3px;background:var(--card)}.nb-chat-ai ul{margin:6px 0;padding-left:20px}.nb-history-wrap{margin-top:16px}.nb-history-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}@media(max-width:700px){.nb-history-grid{grid-template-columns:1fr}}.nb-option.correct{border:2px solid #146c43;background:#146c4317}.nb-option.incorrect{border:2px solid #dc7777;background:#dc77771a}.nb-option.correct .nb-rationale{color:var(--masel-green)}.nb-live-score{font-weight:700;color:var(--masel-green)}.nb-primary{background:#146c43!important;color:#fff!important}.nb-rationale{display:block;margin-top:6px;padding:6px 8px;border-radius:7px;background:var(--bg)}
+.nb-pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.nb-pane h3{margin:2px 0 12px}.nb-source-group{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}.nb-source{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-radius:8px}.nb-source input{accent-color:var(--masel-green);margin-top:4px}.nb-count{color:var(--masel-green);font-weight:700}.nb-chip,.nb-pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--bg);color:var(--ink);cursor:pointer;margin:3px}.nb-chip.active,.nb-pill.active{background:var(--masel-green);border-color:var(--masel-green);color:white}.nb-pill.amber{border-color:var(--masel-amber)}.nb-modal{position:fixed;inset:0;background:#07150dcc;z-index:30;display:grid;place-items:center;padding:14px}.nb-modal[hidden]{display:none}.nb-modal-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto}.nb-player-question{font-size:1.08rem;line-height:1.55}.nb-option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:13px;border-radius:11px;margin:9px 0;cursor:pointer}.nb-option:has(input:checked){border:2px solid var(--masel-green);background:#146c4314}.nb-option input{accent-color:var(--masel-green);margin-top:4px}.nb-actionbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.nb-rationale{font-size:.9rem;color:var(--mut);padding:4px 8px 8px 34px}.nb-thread{max-height:250px;overflow:auto}.nb-history{border-top:1px solid var(--line);padding:10px 0}.nb-badge{display:inline-block;border-radius:99px;padding:3px 9px;background:#d977061c;color:var(--masel-amber);font-weight:700;font-size:.8rem}.nb-badge.pass{background:#146c4318;color:var(--masel-green)}.nb-pass{background:#d977061c;color:var(--masel-amber);padding:5px 10px;border-radius:99px;font-weight:700}
+@media(max-width:1100px){.nb-studio,.nb-studio.sources-collapsed{grid-template-columns:230px minmax(0,1fr)}.nb-pane-player{grid-column:1/-1;max-height:none}}@media(max-width:700px){.nb-studio,.nb-studio.sources-collapsed{grid-template-columns:1fr}.nb-pane{max-height:none;min-height:0}.nb-pane-player{grid-column:auto}}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dateInputValue(value){
+ const s=String(value??"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const m=s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);if(!m)return "";
+ const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"],month=months.indexOf(m[2].slice(0,3).toLowerCase());
+ return month<0?"":`${m[3]}-${String(month+1).padStart(2,"0")}-${String(Number(m[1])).padStart(2,"0")}`;
+}
+/*LOCAL_API_START*/
+// Local, non-AI data layer. All records persist in this browser; no network/API calls.
+const LOCAL_KEY="pipingmentor_original_ui_local_v1";
+const DEFAULT_ROADMAP=[
+ {month:1,start:"2026-10-01",topics:["Piping Fundamentals","Process Plant Layout and Piping Design","E3D Training"]},
+ {month:2,start:"2026-11-02",topics:["Piping Around Pumps","P&ID Interpretation","Plot Plan Review"]},
+ {month:3,start:"2026-12-01",topics:["Equipment Layout and GADs","Piping Specifications","Equipment Nozzle Orientation"]},
+ {month:4,start:"2027-01-04",topics:["Piping Isometrics","Pipe Supports","Isometric Drawing Review"]},
+ {month:5,start:"2027-02-01",topics:["Material Take-Off (MTO) from P&IDs","MTO from GADs and Isometrics","3D Model Review"]},
+ {month:6,start:"2027-03-01",topics:["Model-Based Design Review","Engineering Deliverables and Coordination","Final Piping Package Review"]}
+];
+function freshLocalData(){let id=1;return {version:1,docs:[],users:[],settings:{allow_trainee_uploads:false},roadmap:DEFAULT_ROADMAP.map(m=>({...m,topics:m.topics.map(t=>({id:id++,title:t,done:false}))})),assignments:[],submissions:[],summaries:[],progress:{},assessments:[],flags:[],chats:[],drawings:[],audit:[]}}
+function loadLocalData(){try{const x=JSON.parse(localStorage.getItem(LOCAL_KEY));if(x&&x.version===1)return {...freshLocalData(),...x}}catch(e){}const x=freshLocalData();localStorage.setItem(LOCAL_KEY,JSON.stringify(x));return x}
+let localData=loadLocalData();
+function persistLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(localData))}catch(e){throw new Error("Browser storage is full. Export a backup and remove large/old records before continuing.")}}
+function logLocal(action,detail=""){localData.audit.unshift({ts:new Date().toLocaleString(),actor:me?.role==="developer"?"MASEL":me?.role==="trainer"?"Trainer":"Trainee",action,detail});localData.audit=localData.audit.slice(0,300);persistLocal()}
+const uid=()=>Date.now()+Math.floor(Math.random()*10000), monthNum=v=>{if(typeof v==="number")return v;const m=String(v||"General").match(/(\d+)/);return m?Number(m[1]):0}, monthText=v=>Number(v)===0?"General":`Month ${Number(v)}`;
+function idFromPath(p,rx){const m=p.match(rx);return m?Number(m[1]):0}
+function allTopics(){return localData.roadmap.flatMap(m=>m.topics.map(t=>({...t,month:m.month,start:m.start})))}
+function docsForRole(){return localData.docs.filter(d=>me.role!=="trainee"||d.published&&(d.assign_all||d.assigned?.includes(localData.users.find(u=>u.role==="trainee")?.id)))}
+function userRecords(){return localData.users.map(u=>({...u,active:u.active!==false}))}
+function summaryRecords(){return localData.summaries.map(x=>({...x,reference_document:localData.docs.find(d=>d.id===x.doc_id)?.title||"Not specified",ts:x.ts||new Date(x.created_at||Date.now()).toLocaleString(),full_name:x.full_name||"Trainee",file_name:x.file_name||"",reviewed:!!x.reviewed}))}
+function assignmentRecords(){const isTrainer=me.role==="trainer";return localData.assignments.map((a,i)=>{const subs=localData.submissions.filter(s=>s.assignment_id===a.id),latest=subs.sort((x,y)=>y.id-x.id)[0]||null;const pending=subs.filter(s=>s.status==="submitted").length;const due=a.due_date||"";const overdue=due&&new Date(due+"T23:59:59")<new Date();return isTrainer?{...a,number:i+1,month:monthText(a.month),pending,overdue:overdue?1:0,due,has_attachment:!!a.attachment_key,attachment_name:a.attachment_name}:{...a,number:i+1,month:monthText(a.month),latest:latest?{...latest,status:latest.status==="revision_requested"?"revise":latest.status}:null,deadline:{due,label:overdue?"Overdue":"Upcoming",state:overdue?"overdue":"due"},has_attachment:!!a.attachment_key,attachment_name:a.attachment_name}})}
+function roadmapView(){const months=localData.roadmap.map(m=>({month:m.month,name:`Month ${m.month}`,start:m.start,items:m.topics.map(t=>({key:String(t.id),id:t.id,title:t.title,done:!!(localData.progress[t.id]??t.done),locked:false,status:(localData.progress[t.id]??t.done)?"Completed":"In Progress",reason:"",deadline:null}))}));const all=months.flatMap(m=>m.items),done=all.filter(x=>x.done).length;return {months,progress_percent:all.length?Math.round(done/all.length*100):0,completed_topics:done,total_topics:all.length}}
+function planViewData(){return {months:localData.roadmap.map(m=>({month:m.month,name:`Month ${m.month}`,start:m.start,items:m.topics.map(t=>({...t,month:m.month}))}))}}
+function digestData(){return localData.users.filter(u=>u.role==="trainee").map(u=>({name:u.full_name,progress:roadmapView().progress_percent,quiz_average:quizAverage(),gaps:quizGaps(),overdue:0,last_active:"Local workspace"}))}
+function coachData(){const rv=roadmapView(),assign=assignmentRecords().filter(a=>a.due_date).slice(0,5),reviewed=localData.summaries.filter(s=>s.reviewed).slice(-1)[0];return {overview:{roadmap_percent:rv.progress_percent,roadmap_completed:rv.completed_topics,roadmap_total:rv.total_topics,quizzes_taken:localData.assessments.reduce((s,z)=>s+(z.attempts||[]).length,0),avg_quiz_score:quizAverage(),summaries_reviewed:localData.summaries.filter(s=>s.reviewed).length,summaries_submitted:localData.summaries.length,assignments_completed:localData.submissions.filter(s=>s.status==="approved").length,assignments_active:localData.assignments.length},recommendations:[{target_tab:"roadmap",message:"Continue with your next roadmap topic.",action_label:"Open roadmap",month:1},{target_tab:"documents",message:"Review the training documents assigned by your Trainer.",action_label:"Open documents",month:1}],upcoming_assignments:assign.map(a=>({sr_no:a.number,title:a.title,due_date:a.due_date,status:a.latest?.status||"not_submitted",is_overdue:a.deadline?.state==="overdue"})),recent_feedback:reviewed?{status_label:"Trainer review",title:reviewed.title,message:reviewed.review_comment||"Your summary has been reviewed.",reviewer:"Trainer",updated_at:reviewed.reviewed_at,score:reviewed.score}:null,messages:[]}}
+function localFileDownload(kind,id){const rec=(kind==="doc"?localData.docs:kind==="assignment"?localData.assignments:kind==="submission"?localData.submissions:localData.summaries).find(x=>x.id===Number(id));if(!rec||!rec.file_key&&!rec.attachment_key){alert("The original file is not available in this browser workspace.");return}getLocalFile(rec.file_key||rec.attachment_key).then(f=>{if(!f){alert("Attachment not found.");return}const u=URL.createObjectURL(f.blob),a=document.createElement("a");a.href=u;a.download=f.name||rec.file_name||rec.attachment_name||"download";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)})}
+window.downloadLocal=localFileDownload;
+function openFileDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open("PipingMentorLocalFiles",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function putLocalFile(file){if(!file)return null;const db=await openFileDB(),key="f"+uid();return new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put({name:file.name,type:file.type,blob:file},key);tx.oncomplete=()=>resolve(key);tx.onerror=()=>reject(tx.error)})}
+async function getLocalFile(key){if(!key)return null;try{const db=await openFileDB();return await new Promise((resolve,reject)=>{const r=db.transaction("files").objectStore("files").get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch(e){return null}}
+async function deleteLocalFile(key){if(!key)return;try{const db=await openFileDB();db.transaction("files","readwrite").objectStore("files").delete(key)}catch(e){}}
+function parseBody(o){if(!o.body)return {};try{return JSON.parse(o.body)}catch(e){return {}}}
+async function api(p,o={}){p=String(p).replace(/^\//,"");const method=(o.method||"GET").toUpperCase();let b=parseBody(o);if(o.body instanceof FormData){b={};for(const [k,v] of o.body.entries())if(!(v instanceof File))b[k]=v}const now=new Date().toISOString();let out=null;
+ if(p==="version")out={version:"0.7.0-ai-local"};
+ else if(p==="settings"){if(method==="PUT"||method==="PATCH"){localData.settings={...localData.settings,...b};persistLocal()}out={...localData.settings}}
+ else if(p==="docs"&&method==="GET")out=docsForRole().map(d=>({...d,assigned:d.assigned||[],page_count:d.page_count||0}));
+ else if(p==="users"&&method==="GET")out=userRecords();
+ else if(p==="roadmap")out=roadmapView();
+ else if(p==="plan")out=planViewData();
+ else if(p==="coach")out=coachData();
+ else if(p==="digest")out=digestData();
+ else if(p==="drawings")out=localData.drawings;
+ else if(p==="gaps"||p==="results"||(p==="assess"&&method==="GET")||p==="chats")out=await aiApi(p,method,b);
+ else if(p==="summaries"&&method==="GET")out=summaryRecords();
+ else if(p==="assignments"&&method==="GET")out=assignmentRecords();
+ else if(p==="submissions"&&method==="GET")out=localData.submissions.map(s=>({...s,assignment_number:localData.assignments.findIndex(a=>a.id===s.assignment_id)+1,assignment:s.assignment_id}));
+ else if(p==="queue"){const subs=localData.submissions.filter(s=>s.status==="submitted"),revs=localData.summaries.filter(s=>!s.reviewed);out={pending_total:subs.length+revs.length,pending_assignments:subs.length,flags:localData.flags,reviews:revs.map(s=>({...s,trainee_name:s.full_name||"Trainee",submitted_at:s.ts,download_path:s.file_key?`localfile://summary/${s.id}`:"",file_name:s.file_name}))}}
+ else if(p==="audit"&&method==="GET")out=localData.audit;
+ else if(p==="system"&&method==="GET"){const st=await AI.getStatus(true);out={version:"0.7.0-ai-local",database_mb:(JSON.stringify(localData).length/1048576).toFixed(2),documents:localData.docs.length,trainers:localData.users.filter(u=>u.role==="trainer").length,trainees:localData.users.filter(u=>u.role==="trainee").length,model_name:st.model||"Not connected",vision_name:st.vision&&st.model?st.model:"Not connected",local_model:!!(st.reachable&&st.configured),vision_model:!!(st.reachable&&st.configured&&st.vision),ocr:!!(st.reachable&&st.configured&&st.vision),ai:st}}
+ else if(p.startsWith("docs/")&&method==="PATCH"){const id=idFromPath(p,/docs\/(\d+)/),d=localData.docs.find(x=>x.id===id);if(!d)throw Error("Document not found");Object.assign(d,b);persistLocal();logLocal("Updated document",d.title);out=d}
+ else if(p.startsWith("documents/")&&p.endsWith("/edit")){const id=idFromPath(p,/documents\/(\d+)/),d=localData.docs.find(x=>x.id===id);if(!d)throw Error("Document not found");Object.assign(d,b,{month:monthNum(b.month)});persistLocal();logLocal("Edited document",d.title);out=d}
+ else if(p.startsWith("assignments/")&&method==="PATCH"){const id=idFromPath(p,/assignments\/(\d+)/),a=localData.assignments.find(x=>x.id===id);if(!a)throw Error("Assignment not found");Object.assign(a,b,{month:b.month!==undefined?monthNum(b.month):a.month});if(o.body instanceof FormData&&o.body.get("attachment") instanceof File){a.attachment_key=await putLocalFile(o.body.get("attachment"));a.attachment_name=o.body.get("attachment").name}persistLocal();logLocal("Updated assignment",a.title);out=a}
+ else if(p.startsWith("submissions/")&&method==="PATCH"){const id=idFromPath(p,/submissions\/(\d+)/),x=localData.submissions.find(x=>x.id===id);if(!x)throw Error("Submission not found");Object.assign(x,b,{reviewed_at:now});persistLocal();logLocal("Reviewed assignment submission",`Submission ${id}: ${b.status}`);out=x}
+ else if(p.startsWith("summaries/")&&method==="PATCH"){const id=idFromPath(p,/summaries\/(\d+)/),x=localData.summaries.find(x=>x.id===id);if(!x)throw Error("Summary not found");Object.assign(x,{reviewed:true,score:b.score,review_comment:b.comment,reviewed_by:"Trainer",reviewed_at:now});persistLocal();logLocal("Reviewed trainee summary",x.title);out=x}
+ else if(p.startsWith("users/")&&method==="PATCH"){const id=idFromPath(p,/users\/(\d+)/),u=localData.users.find(x=>x.id===id);if(!u)throw Error("Account not found");if(b.active!==undefined)u.active=b.active;persistLocal();logLocal("Updated account status",u.full_name);out=u}
+ else if(p.startsWith("plan/months/")&&method==="PATCH"){const n=idFromPath(p,/plan\/months\/(\d+)/),m=localData.roadmap.find(x=>x.month===n);if(!m)throw Error("Month not found");m.start=b.start;persistLocal();logLocal("Updated roadmap month",`Month ${n}`);out=m}
+ else if(p.startsWith("plan/items/")&&method==="PATCH"){const id=idFromPath(p,/plan\/items\/(\d+)/),t=allTopics().find(x=>x.id===id);if(!t)throw Error("Topic not found");const old=localData.roadmap.find(m=>m.month===t.month);const item=old.topics.find(x=>x.id===id);if(b.title)item.title=b.title;if(b.month&&b.month!==t.month){old.topics=old.topics.filter(x=>x.id!==id);localData.roadmap.find(m=>m.month===Number(b.month)).topics.push(item)}persistLocal();logLocal("Edited roadmap topic",item.title);out=item}
+ else if(p.startsWith("plan/items/")&&method==="DELETE"){const id=idFromPath(p,/plan\/items\/(\d+)/);localData.roadmap.forEach(m=>m.topics=m.topics.filter(t=>t.id!==id));delete localData.progress[id];persistLocal();logLocal("Removed roadmap topic",String(id));out={ok:true}}
+ else if(p.startsWith("assignments/")&&method==="DELETE"){const id=idFromPath(p,/assignments\/(\d+)/);localData.assignments=localData.assignments.filter(a=>a.id!==id);persistLocal();logLocal("Deleted assignment",String(id));out={ok:true}}
+ else if(p.startsWith("docs/")&&method==="DELETE"){const id=idFromPath(p,/docs\/(\d+)/),d=localData.docs.find(x=>x.id===id);if(d){await deleteLocalFile(d.file_key);await dropIndex(d.id)}localData.docs=localData.docs.filter(x=>x.id!==id);persistLocal();logLocal("Deleted document",d?.title||String(id));out={ok:true}}
+ else if(p.startsWith("progress")&&method==="POST"){localData.progress[b.key]=!!b.done;persistLocal();logLocal("Updated roadmap progress",String(b.key));out={ok:true}}
+ else if(p==="plan/items"&&method==="POST"){const m=localData.roadmap.find(x=>x.month===Number(b.month));if(!m)throw Error("Select a valid month");if(!String(b.title||"").trim())throw Error("Topic title is required");m.topics.push({id:uid(),title:String(b.title).trim(),done:false});persistLocal();logLocal("Added roadmap topic",b.title);out={ok:true}}
+ else if(p==="roadmap/reorder"&&method==="POST"){const id=Number(b.item_id);for(const m of localData.roadmap){const i=m.topics.findIndex(t=>t.id===id);if(i>=0){const j=b.direction==="up"?i-1:i+1;if(j>=0&&j<m.topics.length)[m.topics[i],m.topics[j]]=[m.topics[j],m.topics[i]];break}}persistLocal();out={ok:true}}
+ else if(p.startsWith("flags/")&&method==="PATCH"){const id=idFromPath(p,/flags\/(\d+)/);localData.flags=localData.flags.filter(f=>f.id!==id);persistLocal();out={ok:true}}
+ else if(p.startsWith("assess/")||p.startsWith("quizzes/")||p.startsWith("questions/"))out=await aiApi(p,method,b);
+ else if(p==="system/backup"&&method==="POST"){downloadText("PipingMentor_AI_Backup.json",JSON.stringify(localData,null,2),"application/json");out={file:"PipingMentor_AI_Backup.json"}}
+ else if(p==="report.csv"){out={ok:true}}
+ else if(p==="users"&&method==="POST"){const u={id:uid(),role:b.role||"trainee",full_name:b.full_name,username:b.username||b.full_name,department:b.department||"Piping",active:true};localData.users.push(u);persistLocal();logLocal("Created local account",u.full_name);out=u}
+ else if(method==="DELETE")out={ok:true};
+ else throw Error(`This local function is not available: ${method} ${p}`);
+ return out;
+}
+async function form(p,fd){const file=fd.get("file")||fd.get("attachment"),title=String(fd.get("title")||file?.name||"Untitled"),month=monthNum(fd.get("month")),comment=String(fd.get("comment")||fd.get("notes")||"");let fileKey=null;if(file&&file instanceof File)fileKey=await putLocalFile(file);
+ if(p==="docs"||p==="my/docs"){if(!file)throw Error("Choose a file first");const d={id:uid(),title,month,topic:String(fd.get("topic")||""),page_count:0,ocr:false,mine:p==="my/docs",published:p==="my/docs",assign_all:false,assigned:[],file_key:fileKey,file_name:file.name};localData.docs.push(d);persistLocal();logLocal("Uploaded training document",title);ensureIndex(d).catch(()=>{}).finally(()=>{if(tab==="Documents")go()});return d}
+ if(p==="assignments"){const a={id:uid(),title,month:monthNum(fd.get("month")),due_date:String(fd.get("due_date")||""),instructions:String(fd.get("instructions")||""),attachment_key:fileKey,attachment_name:file?.name||""};localData.assignments.push(a);persistLocal();logLocal("Created assignment",title);return a}
+ const m=p.match(/^assignments\/(\d+)\/submit$/);if(m){const id=Number(m[1]);if(!file)throw Error("Choose a submission file");const a=localData.assignments.find(x=>x.id===id);if(!a)throw Error("Assignment not found");const sub={id:uid(),assignment_id:id,filename:file.name,file_key:fileKey,notes:comment,status:"submitted",ts:new Date().toLocaleString(),full_name:"Trainee"};localData.submissions.push(sub);persistLocal();logLocal("Submitted assignment",a.title);return sub}
+ if(p==="summaries"){if(!file)throw Error("Choose a summary file");const x={id:uid(),title:file.name,file_name:file.name,file_key:fileKey,doc_id:fd.get("doc_id")?Number(fd.get("doc_id")):null,full_name:"Trainee",username:"trainee",ts:new Date().toLocaleString(),created_at:Date.now(),trainee_comment:comment,reviewed:false,score:null,review_comment:""};localData.summaries.push(x);persistLocal();logLocal("Submitted summary",file.name);return x}
+ throw Error("This upload action is unavailable while AI operations are paused.")}
+function downloadText(name,txt,type="text/plain"){const blob=new Blob([txt],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+/*LOCAL_API_END*/
+/*AI_LAYER_START*/
+// ============================================================================
+// PipingMentor AI — shared document-grounded AI layer (RAG)
+// One knowledge system used by: AI Assistant, Summary Comparison, AI Quiz.
+//   1. Read documents page by page (PDF text, DOCX with Word's real page breaks,
+//      XLSX/CSV/TXT, images). Scanned pages, drawings and pictures are read with
+//      the AI model's image analysis when the AI server is running.
+//   2. Split into chunks that never cross a page, keeping title/page/section.
+//   3. Retrieve evidence ONLY from the documents the user selected.
+//   4. Send numbered sources [S1..] to the model; every citation is mapped back
+//      to stored metadata, so page numbers can never be invented by the model.
+// Indexes are stored in the browser's IndexedDB next to the uploaded files.
+// ============================================================================
+const PM_AI_VERSION="1.0.0", IDX_V=3;
+const AI={
+ status:null, statusAt:0,
+ serverURL(){const s=(localData.settings||{}).ai_server_url;if(s)return s.replace(/\/$/,"");if(/^https?:/.test(location.protocol))return location.origin;return "http://localhost:8765"},
+ async getStatus(force){
+  if(!force&&this.status&&Date.now()-this.statusAt<20000)return this.status;
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3000);const r=await fetch(this.serverURL()+"/api/ai/status",{signal:ctl.signal});clearTimeout(t);this.status={reachable:true,...(await r.json())}}
+  catch(e){this.status={reachable:false,configured:false,reason:"The AI server is not running."}}
+  this.statusAt=Date.now();return this.status},
+ async ready(){const s=await this.getStatus();return !!(s.reachable&&s.configured)},
+ async complete({system,messages,max_tokens=4096,temperature=0.2}){
+  const s=await this.getStatus();
+  if(!s.reachable)throw new Error("The AI server is not running. Double-click “Start PipingMentor AI.bat” (keep its window open), then try again.");
+  if(!s.configured)throw new Error("The AI server is running but not configured: "+(s.reason||"")+". Edit ai_config.env and restart it.");
+  const r=await fetch(this.serverURL()+"/api/ai/complete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({system,messages,max_tokens,temperature})});
+  let j;try{j=await r.json()}catch(e){throw new Error("The AI server returned an unreadable response.")}
+  if(!r.ok)throw new Error(j.error||("AI request failed ("+r.status+")"));
+  return j.text||""},
+ async json(opts){let txt=await this.complete(opts);try{return parseJSONLoose(txt)}catch(e){}
+  txt=await this.complete({...opts,messages:[...opts.messages,{role:"assistant",content:txt.slice(0,20000)},{role:"user",content:"That reply was not valid JSON. Reply again with ONLY the JSON object described, no prose and no code fences."}]});
+  return parseJSONLoose(txt)}
+};
+function parseJSONLoose(t){t=String(t).trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();try{return JSON.parse(t)}catch(e){}
+ const s=t.indexOf("{"),e=t.lastIndexOf("}");if(s>=0&&e>s){try{return JSON.parse(t.slice(s,e+1))}catch(_){}}throw new Error("The AI reply was not valid JSON.")}
+
+/* ---------- bundled readers (vendor folder next to the HTML, or served by the AI server) ---------- */
+const PM_LIBS={pdf:["pdf.min.js","pdfjsLib"],jszip:["jszip.min.js","JSZip"],xlsx:["xlsx.full.min.js","XLSX"]},_pmLib={};
+function pmLoad(k){const [file,glob]=PM_LIBS[k];if(window[glob])return Promise.resolve(window[glob]);if(_pmLib[k])return _pmLib[k];
+ const tryUrl=u=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;s.onload=()=>window[glob]?res(window[glob]):rej();s.onerror=()=>{s.remove();rej()};document.head.appendChild(s)});
+ _pmLib[k]=tryUrl("vendor/"+file).catch(()=>tryUrl(AI.serverURL()+"/vendor/"+file)).then(lib=>{if(k==="pdf"){const base=document.querySelector('script[src$="pdf.min.js"]').src;lib.GlobalWorkerOptions.workerSrc=base.replace(/pdf\.min\.js$/,"pdf.worker.min.js")}return lib})
+  .catch(()=>{delete _pmLib[k];throw new Error("The document reader ("+file+") was not found. Keep the “vendor” folder next to PipingMentor_AI.html, or start the AI server.")});
+ return _pmLib[k]}
+
+/* ---------- IndexedDB helpers (same database as the uploaded files) ---------- */
+async function idbPut(key,val){const db=await openFileDB();return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(val,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+const idxKey=id=>"idx_"+id;
+
+/* ---------- text utilities ---------- */
+const AI_STOP=new Set("a an the of and or to in on for with by at from is are be as it this that these those shall should must may can will not no its into per than then which when where what how why do does did each any all also such use used using between within under over above below if else your you we our they their them there here about explain tell me give list show please".split(" "));
+function aiTok(t){return (String(t).toLowerCase().match(/[a-z0-9]+(?:\.[0-9]+)?/g)||[]).filter(w=>/\d/.test(w)||(w.length>1&&!AI_STOP.has(w))).map(w=>/\d/.test(w)||w.length<5?w:w.replace(/ies$/,"y").replace(/(ing|ed)$/,"").replace(/([^s])s$/,"$1"))}
+const normTxt=s=>String(s||"").toLowerCase().replace(/[^a-z0-9.]+/g," ").replace(/\s+/g," ").trim();
+function quoteSupported(quote,text){const q=normTxt(quote),t=normTxt(text);if(!q)return false;if(t.includes(q))return true;
+ const qt=q.split(" ").filter(w=>w.length>2);if(qt.length<3)return false;const ts=new Set(t.split(" "));return qt.filter(w=>ts.has(w)).length/qt.length>=0.8}
+const pageLoc=p=>p.label||("p. "+p.n);
+
+/* ---------- extraction: returns {pages:[{n,label,text,method,approx}], pending:[...], approx} ---------- */
+async function pmExtract(blob,name){
+ const ext=String(name).toLowerCase().split(".").pop();
+ if(ext==="pdf")return extractPdf(blob);
+ if(ext==="docx")return extractDocx(blob);
+ if(["xlsx","xls","xlsm"].includes(ext)){const X=await pmLoad("xlsx");const wb=X.read(await blob.arrayBuffer());return {pages:wb.SheetNames.map((sn,i)=>({n:i+1,label:`sheet ${i+1} (${sn})`,text:X.utils.sheet_to_csv(wb.Sheets[sn]).replace(/,/g," | "),method:"table"})),pending:[]}}
+ if(["png","jpg","jpeg","webp","bmp","gif","tif","tiff"].includes(ext))return {pages:[{n:1,label:"p. 1",text:"",method:"image"}],pending:[{kind:"image",page:1}]};
+ let text;
+ if(ext==="doc"){const b=new Uint8Array(await blob.arrayBuffer());let s="";for(const c of b)s+=(c>=32&&c<127)||c===10||c===13?String.fromCharCode(c):" ";text=s.split(/\s{3,}/).filter(x=>x.length>20&&/[a-z]{3}/i.test(x)).join("\n")}
+ else text=await blob.text();
+ if(ext==="csv"){const rows=text.split(/\r?\n/).filter(Boolean);const pages=[];for(let i=0;i<rows.length;i+=60)pages.push({n:pages.length+1,label:`rows ${i+1}–${Math.min(rows.length,i+60)}`,text:rows.slice(i,i+60).map(r=>r.replace(/,/g," | ")).join("\n"),method:"table"});return {pages,pending:[]}}
+ if(text.includes("\f"))return {pages:text.split("\f").map((t,i)=>({n:i+1,label:"p. "+(i+1),text:t,method:"text"})),pending:[]};
+ const paras=text.split(/\n{2,}/),pages=[];let cur="";for(const p of paras){if((cur+p).length>3000&&cur){pages.push(cur);cur=""}cur+=(cur?"\n\n":"")+p}if(cur||!pages.length)pages.push(cur);
+ return {pages:pages.map((t,i)=>({n:i+1,label:"approx. p. "+(i+1),text:t,method:"text",approx:true})),pending:[],approx:true}}
+
+async function extractPdf(blob){
+ const lib=await pmLoad("pdf");const pdf=await lib.getDocument({data:await blob.arrayBuffer()}).promise;const pages=[],pending=[];const sizes=[];const raw=[];
+ for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();const lines={};
+  const items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const fs=Math.abs(it.transform[3])||Math.abs(it.transform[0])||10;sizes.push(fs);return {x:it.transform[4],y:it.transform[5],w:it.width||it.str.length*fs*0.5,s:it.str,fs}}).sort((a,b)=>b.y-a.y||a.x-b.x);
+  let ly=null,key=0;items.forEach(it=>{if(ly===null||Math.abs(ly-it.y)>Math.max(2,Math.min(it.fs,6)*0.5)){key++;ly=it.y}(lines[key]=lines[key]||[]).push(it)});
+  let imgs=0;try{const ops=await pg.getOperatorList();for(const f of ops.fnArray)if(f===lib.OPS.paintImageXObject||f===lib.OPS.paintJpegXObject||f===lib.OPS.paintInlineImageXObject)imgs++}catch(e){}
+  raw.push({n,lines,imgs})}
+ const med=sizes.length?sizes.slice().sort((a,b)=>a-b)[Math.floor(sizes.length/2)]:10;
+ for(const {n,lines,imgs} of raw){const out=[];
+  Object.keys(lines).map(Number).sort((a,b)=>a-b).forEach(y=>{const its=lines[y].sort((a,b)=>a.x-b.x);let s="",end=null,fs=0;
+   its.forEach(it=>{fs=Math.max(fs,it.fs);if(end!==null){const gap=it.x-end;s+=gap>it.fs*1.6?" | ":gap>it.fs*0.15?" ":""}s+=it.s;end=it.x+it.w});
+   s=s.replace(/\s+/g," ").trim();if(!s)return;
+   const heading=s.length<110&&/[A-Za-z]{3}/.test(s)&&!/[.,;]$/.test(s)&&(fs>=med*1.18||/^(\d+(\.\d+){0,3}|[A-Z]\.|section\s+\d+)\s+[A-Z]/i.test(s)&&s.length<90||(/^[A-Z0-9 ,&/()\-]{6,80}$/.test(s)&&/[A-Z]{4}/.test(s)));
+   out.push(heading?"## "+s:s)});
+  const text=out.join("\n");const plain=text.replace(/## /g,"");
+  const scanned=plain.replace(/\s/g,"").length<80;
+  pages.push({n,label:"p. "+n,text,method:"text",imgs});
+  if(scanned||(imgs>0&&plain.length<1800))pending.push({kind:"pdf",page:n,reason:scanned?"scanned":"figure"})}
+ return {pages,pending}}
+
+async function extractDocx(blob){
+ const JSZip=await pmLoad("jszip");const zip=await JSZip.loadAsync(blob);const xml=await zip.file("word/document.xml").async("string");
+ const relsXml=zip.file("word/_rels/document.xml.rels")?await zip.file("word/_rels/document.xml.rels").async("string"):"";const rels={};relsXml.replace(/<Relationship [^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g,(m,id,t)=>{rels[id]=t});
+ relsXml.replace(/<Relationship [^>]*Target="([^"]+)"[^>]*Id="([^"]+)"/g,(m,t,id)=>{rels[id]=rels[id]||t});
+ const doc=new DOMParser().parseFromString(xml,"application/xml");const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+ const body=doc.getElementsByTagNameNS(W,"body")[0];let page=1,saw=false;const blocks=[];const images=[];
+ const runText=el=>{let s="";el.querySelectorAll("*").forEach(n=>{if(n.localName==="t")s+=n.textContent;else if(n.localName==="tab")s+="\t";else if(n.localName==="br"&&n.getAttributeNS(W,"type")!=="page")s+="\n"});return s};
+ const walkPara=p=>{const pPr=[...p.children].find(c=>c.localName==="pPr");if(pPr&&[...pPr.children].some(c=>c.localName==="pageBreakBefore"))page++;
+  let s="",startPage=page;for(const n of p.querySelectorAll("*")){if(n.localName==="lastRenderedPageBreak"){if(s.trim())blocks.push({page,text:s});s="";page++;saw=true}else if(n.localName==="br"&&n.getAttributeNS(W,"type")==="page"){if(s.trim())blocks.push({page,text:s});s="";page++}else if(n.localName==="t")s+=n.textContent;else if(n.localName==="tab")s+="\t";else if(n.localName==="blip"){const rid=n.getAttribute("r:embed")||n.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","embed");if(rid&&rels[rid])images.push({page,path:"word/"+rels[rid].replace(/^\//,"").replace(/^word\//,"")})}}
+  const st=pPr?[...pPr.querySelectorAll("*")].find(c=>c.localName==="pStyle"):null;const sv=st?st.getAttributeNS(W,"val")||st.getAttribute("w:val")||"":"";const ol=pPr&&[...pPr.querySelectorAll("*")].some(c=>c.localName==="outlineLvl");
+  if(s.trim())blocks.push({page,text:(/heading|title/i.test(sv)||ol)&&s.length<160?"## "+s.trim():s});void startPage};
+ const walk=el=>{for(const c of el.children){if(c.localName==="p")walkPara(c);else if(c.localName==="tbl"){
+   const rows=[...c.getElementsByTagNameNS(W,"tr")];rows.forEach(tr=>{let brk=tr.getElementsByTagNameNS(W,"lastRenderedPageBreak").length;if(brk){page+=brk;saw=true}const cells=[...tr.getElementsByTagNameNS(W,"tc")].map(tc=>runText(tc).replace(/\s+/g," ").trim());if(cells.some(Boolean))blocks.push({page,text:cells.join(" | ")})})}
+  else if(c.localName==="sdt"){const sc=[...c.children].find(x=>x.localName==="sdtContent");if(sc)walk(sc)}}};
+ walk(body);
+ let pages=[],approx=false;
+ if(saw||page>1){const max=Math.max(1,...blocks.map(b=>b.page));for(let n=1;n<=max;n++)pages.push({n,label:"p. "+n,text:blocks.filter(b=>b.page===n).map(b=>b.text).join("\n"),method:"text"})}
+ else{approx=true;let cur="",n=1;for(const b of blocks){if(cur.length>3000){pages.push({n,label:"approx. p. "+n,text:cur,method:"text",approx:true});n++;cur=""}cur+=(cur?"\n":"")+b.text;b.page=n}pages.push({n,label:"approx. p. "+n,text:cur,method:"text",approx:true})}
+ const pending=images.filter(im=>/\.(png|jpe?g|gif|webp|bmp)$/i.test(im.path)).slice(0,15).map(im=>({kind:"docx-img",page:approx?1:im.page,path:im.path}));
+ return {pages,pending,approx}}
+
+/* ---------- image reading with the AI model (scanned pages, drawings, figures) ---------- */
+async function blobToJpegB64(blob,maxDim=1600){const bmp=await createImageBitmap(blob);const s=Math.min(1,maxDim/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.85).split(",")[1]}
+async function renderPdfPage(pdf,n){const pg=await pdf.getPage(n);const v1=pg.getViewport({scale:1});const scale=Math.min(2.2,1700/Math.max(v1.width,v1.height));const v=pg.getViewport({scale});const c=document.createElement("canvas");c.width=v.width;c.height=v.height;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;return c.toDataURL("image/jpeg",0.85).split(",")[1]}
+async function aiReadImage(b64,title,where,existing){
+ const txt=await AI.complete({max_tokens:3000,temperature:0,system:"You transcribe pages of piping engineering training documents for a search index. Be exact. Never add information that is not visible on the image.",
+  messages:[{role:"user",content:[{type:"image",media_type:"image/jpeg",data:b64},{type:"text",text:`This is ${where} of the training document “${title}”.\n1) Transcribe all readable text exactly, keeping headings on their own lines (prefix headings with "## "), tables as rows with " | " between cells, and every drawing label, callout, dimension, tag and note.\n2) Then write a line "DIAGRAM DESCRIPTION:" and factually describe any drawing, diagram, P&ID symbol, isometric, chart or photo: what it shows, the labelled items and how they connect. If there is no drawing, write "DIAGRAM DESCRIPTION: none".\n${existing?"Text already extracted digitally from this page (use it to check spelling):\n"+existing.slice(0,3000):""}\nReply with the transcription only.`}]}]});
+ return txt.trim()}
+
+/* ---------- chunking ---------- */
+function buildChunks(pages){const chunks=[];let heading="";
+ for(const p of pages){let buf="",body=0,bufHead=heading;
+  const flush=()=>{const t=buf.trim();if(t.length>25)chunks.push({id:"c"+chunks.length,page:p.n,label:pageLoc(p),heading:bufHead,text:t});buf="";body=0};
+  for(const line of p.text.split("\n")){if(!line.trim())continue;
+   if(/^## /.test(line)){if(body>=120)flush();heading=line.slice(3).trim();if(!body)bufHead=heading}
+   else{if(buf.length+line.length>1200){flush();bufHead=heading}body+=line.length}
+   buf+=(buf?"\n":"")+line}
+  flush()}
+ chunks.forEach(c=>{c.tok=aiTok(c.text+" "+c.heading)});return chunks}
+
+/* ---------- index lifecycle ---------- */
+const _idxBusy={};
+async function getDocIndex(doc){const r=await getLocalFile(idxKey(doc.id));return r&&r.v===IDX_V&&r.file_key===doc.file_key?r:null}
+function setDocStatus(doc,status,note){const d=localData.docs.find(x=>x.id===doc.id);if(!d)return;d.index_status=status;if(note!==undefined)d.index_note=note;try{persistLocal()}catch(e){}}
+async function ensureIndex(doc,progress=()=>{}){
+ if(_idxBusy[doc.id])return _idxBusy[doc.id];
+ _idxBusy[doc.id]=(async()=>{
+  let idx=await getDocIndex(doc);
+  if(!idx){
+   const f=await getLocalFile(doc.file_key);if(!f)throw new Error(`The file for “${doc.title}” is not stored in this browser, so it cannot be read.`);
+   progress(`Reading “${doc.title}”…`);setDocStatus(doc,"indexing");
+   const ex=await pmExtract(f.blob,f.name||doc.file_name||"");
+   idx={v:IDX_V,doc_id:doc.id,file_key:doc.file_key,title:doc.title,file_name:f.name||doc.file_name,pages:ex.pages,pending:ex.pending,approx:!!ex.approx,created:new Date().toISOString(),vision_pages:0};
+  }
+  if(idx.pending&&idx.pending.length&&await AI.ready()){
+   const f=await getLocalFile(doc.file_key);let pdf=null,zip=null;const left=[];let i=0;
+   for(const job of idx.pending){i++;progress(`Reading page images of “${doc.title}” with AI (${i}/${idx.pending.length})…`);
+    try{const page=idx.pages.find(p=>p.n===job.page);let b64;
+     if(job.kind==="pdf"){if(!pdf){const lib=await pmLoad("pdf");pdf=await lib.getDocument({data:await f.blob.arrayBuffer()}).promise}b64=await renderPdfPage(pdf,job.page)}
+     else if(job.kind==="image")b64=await blobToJpegB64(f.blob);
+     else{if(!zip){const JSZip=await pmLoad("jszip");zip=await JSZip.loadAsync(f.blob)}const zf=zip.file(job.path);if(!zf)continue;b64=await blobToJpegB64(await zf.async("blob"))}
+     const read=await aiReadImage(b64,doc.title,job.kind==="docx-img"?`a figure on ${pageLoc(page)}`:pageLoc(page),page.text);
+     if(job.kind==="pdf"&&job.reason==="scanned"||job.kind==="image"){page.text=read;page.method="AI image reading"}
+     else{page.text+=`\n[Figure/diagram content read from the image on this page]\n${read}`;page.method="text + AI image reading"}
+     idx.vision_pages++}catch(e){left.push(job);if(/not running|not configured/.test(e.message))break}}
+   idx.pending=left.concat(idx.pending.slice(i));
+  }
+  idx.chunks=buildChunks(idx.pages);idx.chars=idx.pages.reduce((s,p)=>s+p.text.length,0);
+  if(!idx.keypoints_for||idx.keypoints_for!==idx.chars)idx.keypoints=null;
+  await idbPut(idxKey(doc.id),idx);
+  const empty=idx.pages.filter(p=>p.text.replace(/\s/g,"").length<20).length;
+  const d=localData.docs.find(x=>x.id===doc.id);if(d){d.page_count=idx.pages.length;d.indexed_at=new Date().toISOString()}
+  setDocStatus(doc,idx.pending.length?"partial":"ready",(idx.approx?"Approximate page numbers (no page breaks stored in this file). ":"")+(idx.vision_pages?`${idx.vision_pages} page image(s) read with AI. `:"")+(idx.pending.length?`${idx.pending.length} scanned page(s)/figure(s) will be read when the AI server is running. `:"")+(empty&&!idx.pending.length?`${empty} page(s) have no readable text. `:""));
+  return idx})();
+ try{return await _idxBusy[doc.id]}catch(e){setDocStatus(doc,"error",e.message);throw e}finally{delete _idxBusy[doc.id]}}
+async function dropIndex(id){try{const db=await openFileDB();db.transaction("files","readwrite").objectStore("files").delete(idxKey(id))}catch(e){}}
+
+/* ---------- retrieval (document isolation: only the selected documents) ---------- */
+function bm25(chunks,query,k){const q=[...new Set(aiTok(query))];if(!q.length)return [];const N=chunks.length,df={};chunks.forEach(c=>{new Set(c.tok).forEach(t=>{if(q.includes(t))df[t]=(df[t]||0)+1})});
+ const avg=chunks.reduce((s,c)=>s+c.tok.length,0)/Math.max(1,N);
+ return chunks.map(c=>{const tf={};c.tok.forEach(t=>{if(df[t])tf[t]=(tf[t]||0)+1});let s=0,hit=0;q.forEach(t=>{const f=tf[t];if(!f)return;hit++;const idf=Math.log(1+(N-df[t]+0.5)/(df[t]+0.5));s+=idf*f*2.2/(f+1.2*(0.25+0.75*c.tok.length/avg))});return {c,s,hit}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k)}
+function allChunks(entries){return entries.flatMap(({doc,idx})=>idx.chunks.map(c=>({doc,c})))}
+function evenSample(entries,budget){const per=entries.map(({doc,idx})=>idx.chunks.map(c=>({doc,c})));const total=per.reduce((s,a)=>s+a.reduce((x,y)=>x+y.c.text.length,0),0);if(total<=budget)return per.flat();
+ const out=[];per.forEach(list=>{const share=budget*(list.reduce((x,y)=>x+y.c.text.length,0)/total);let used=0;const step=Math.max(1,Math.ceil(list.reduce((x,y)=>x+y.c.text.length,0)/share));for(let i=0;i<list.length&&used<share;i+=step){out.push(list[i]);used+=list[i].c.text.length}});return out}
+function retrieve(entries,query,{k=14,budget=26000,neighbors=true}={}){const pool=allChunks(entries).map(x=>({doc:x.doc,c:x.c,tok:x.c.tok}));const hits=bm25(pool,query,k).map(h=>({doc:h.c.doc,c:h.c.c,s:h.s}));const pick=new Map();
+ hits.forEach(h=>pick.set(h.doc.id+"|"+h.c.id,{doc:h.doc,c:h.c,s:h.s}));
+ if(neighbors)hits.slice(0,4).forEach(h=>{const e=entries.find(x=>x.doc.id===h.doc.id);const i=e.idx.chunks.indexOf(h.c);[i-1,i+1].forEach(j=>{const n=e.idx.chunks[j];if(n&&n.page===h.c.page&&!pick.has(e.doc.id+"|"+n.id))pick.set(e.doc.id+"|"+n.id,{doc:e.doc,c:n,s:h.s*0.5})})});
+ const out=[];let used=0;[...pick.values()].sort((a,b)=>b.s-a.s).forEach(x=>{if(used+x.c.text.length<=budget){out.push(x);used+=x.c.text.length}});
+ return out.sort((a,b)=>a.doc.id-b.doc.id||a.c.page-b.c.page)}
+function sourceBlock(list){const map={};const text=list.map((x,i)=>{const id="S"+(i+1);map[id]={id,doc_id:x.doc.id,title:x.doc.title,file:x.doc.file_name||x.doc.title,page:x.c.page,loc:x.c.label,heading:x.c.heading||"",text:x.c.text};return `[${id}] Document: "${x.doc.title}" | ${x.c.label}${x.c.heading?` | Section: ${x.c.heading}`:""}\n${x.c.text}`}).join("\n\n---\n\n");return {text,map}}
+async function loadEntries(docIds,progress){const docs=docIds.map(id=>localData.docs.find(d=>d.id===Number(id))).filter(Boolean);if(!docs.length)throw new Error("Select at least one training document first.");
+ const entries=[];for(const doc of docs){const idx=await ensureIndex(doc,progress);entries.push({doc,idx})}
+ const empty=entries.filter(e=>!e.idx.chunks.length);if(empty.length===entries.length)throw new Error(`No readable text was found in ${empty.map(e=>"“"+e.doc.title+"”").join(", ")}. If it is a scanned document, start the AI server so its pages can be read from the images.`);
+ return entries}
+function citeMapList(ids,map){return [...new Set((ids||[]).map(String).map(s=>s.replace(/[\[\]\s]/g,"")))].filter(id=>map[id]).map(id=>map[id])}
+
+/* ============================ 1. AI ASSISTANT ============================ */
+const ASSIST_SYS=`You are PipingMentor AI, a senior piping design engineer who teaches trainees at MASEL.
+You answer ONLY from the numbered SOURCES provided (extracts from the training documents the trainee selected). They are the authoritative source of truth.
+Rules:
+- Explain the concept in clear, professional engineering language: what it is, why it matters in plant/piping design, the requirements, conditions, limits and exceptions. Connect points from different sections when relevant. Explain terminology. Use examples only when the sources support them.
+- Do NOT copy long passages; teach in your own words, but keep every technical value exactly as the source states it.
+- Every technical statement must end with its citation marker(s) like [S3] or [S2][S5]. Never cite a source that does not support the statement.
+- Never invent specifications, dimensions, values, codes or requirements. Never present general knowledge as if it came from the documents. If you add a short general clarification that is not in the sources, put it in a final section headed "General engineering note (not from the selected documents)" with no [S] markers.
+- If the sources do not contain enough information to answer reliably, set "answerable" to false.
+- If two sources give different values or requirements for the same thing, report it in "conflicts" and mention both in the answer. Never silently pick one.
+- Format answer_markdown with "## " headings, "- " bullets and "1. " numbered steps where useful, and **bold** for key terms.
+Reply with ONLY this JSON:
+{"answerable":true,"answer_markdown":"...","conflicts":[{"topic":"...","unit":"...","values":[{"value":"...","source_ids":["S1"]}]}],"supporting_points":[{"source_id":"S1","support":"the specific information from this source that supports the answer, in one sentence"}],"insufficient_reason":""}`;
+async function assistantAnswer(question,docIds,history,progress){
+ const entries=await loadEntries(docIds,progress);progress("Finding the relevant pages…");
+ const prev=(history||[]).filter(m=>m.role==="user").slice(-1)[0];
+ const q=question.split(/\s+/).length<7&&prev?question+" "+prev.content:question;
+ const totalChars=entries.reduce((s,e)=>s+e.idx.chars,0);
+ const list=totalChars<=30000?allChunks(entries).map(x=>({doc:x.doc,c:x.c})):retrieve(entries,q,{k:16,budget:28000});
+ if(!list.length)return insufficient(question,"No passage in the selected document(s) matches this question.");
+ const {text,map}=sourceBlock(list);
+ const convo=(history||[]).slice(-4).map(m=>`${m.role==="user"?"Trainee":"Tutor"}: ${String(m.content).slice(0,800)}`).join("\n");
+ progress("Writing the explanation…");
+ const r=await AI.json({system:ASSIST_SYS,max_tokens:3500,messages:[{role:"user",content:`SOURCES (selected documents: ${entries.map(e=>"“"+e.doc.title+"”").join(", ")}):\n\n${text}\n\n${convo?"Earlier in this conversation:\n"+convo+"\n\n":""}TRAINEE QUESTION: ${question}`}]});
+ if(!r.answerable)return insufficient(question,r.insufficient_reason);
+ let md=String(r.answer_markdown||"");const used=new Set();
+ md=md.split("\n").filter(l=>{const ids=[...l.matchAll(/\[(S\d+)\]/g)].map(x=>x[1]);return !ids.length||ids.some(id=>map[id])}).join("\n");
+ md=md.replace(/\[(S\d+)\]/g,(m,id)=>{if(!map[id])return "";used.add(id);return m});
+ if(!used.size)return insufficient(question,"The answer could not be tied to a specific page of the selected documents.");
+ const order=[...used];const num=id=>order.indexOf(id)+1;md=md.replace(/\[(S\d+)\]/g,(m,id)=>`[${num(id)}]`);
+ const support={};(r.supporting_points||[]).forEach(p=>{const id=String(p.source_id||"").replace(/[\[\]]/g,"");if(map[id])(support[id]=support[id]||[]).push(p.support)});
+ const sources=order.map(id=>({n:num(id),title:map[id].title,heading:map[id].heading||"—",loc:map[id].loc,doc_id:map[id].doc_id,page:map[id].page,support:(support[id]||[]).join(" "),text:map[id].text}));
+ const byDoc={};sources.forEach(s=>{const k=s.title+"|"+s.heading;(byDoc[k]=byDoc[k]||{title:s.title,heading:s.heading,pages:[]}).pages.includes(s.loc)||byDoc[k].pages.push(s.loc)});
+ const conflicts=(r.conflicts||[]).map(c=>({topic:c.topic||"",unit:c.unit||c.topic||"this value",values:(c.values||[]).map(v=>({value:v.value,sources:citeMapList(v.source_ids,map).map(s=>({title:s.title,heading:s.heading||"—",loc:s.loc}))})).filter(v=>v.sources.length)})).filter(c=>c.values.length>=2);
+ return {role:"assistant",answered:true,content:md,sources,refs:Object.values(byDoc),conflicts,conflict:conflicts[0]||null,ts:new Date().toISOString()}}
+function insufficient(q,why){return {role:"assistant",answered:false,content:"The selected document(s) do not contain sufficient information to answer this question reliably."+(why?"\n\n"+why:"")+"\n\nTry selecting another training document that covers this topic, or ask your trainer.",sources:[],refs:[],ts:new Date().toISOString()}}
+
+/* ============================ 2. SUMMARY COMPARISON ============================ */
+async function docKeyPoints(entry,progress){
+ const {doc,idx}=entry;if(idx.keypoints&&idx.keypoints_for===idx.chars)return idx.keypoints;
+ const batches=[];let cur=[],len=0;idx.chunks.forEach(c=>{if(len+c.text.length>45000&&cur.length){batches.push(cur);cur=[];len=0}cur.push({doc,c});len+=c.text.length});if(cur.length)batches.push(cur);
+ let pts=[];for(let b=0;b<batches.length;b++){progress(`Identifying the key concepts of “${doc.title}”${batches.length>1?` (part ${b+1}/${batches.length})`:""}…`);
+  const {text,map}=sourceBlock(batches[b]);
+  const r=await AI.json({max_tokens:5000,system:"You are a senior piping engineering instructor. You identify what a trainee must understand from a training document. Use only the given sources.",
+   messages:[{role:"user",content:`SOURCES from “${doc.title}”:\n\n${text}\n\nList the key points a trainee must understand from this material: main engineering concepts, technical requirements and limits (with exact values), critical procedures, definitions and terminology, important tables and diagrams, and relationships between concepts. Merge trivial details. Rate importance: "critical" (essential engineering requirement or concept), "important", or "minor". Give at most ${batches.length>1?18:28} points.\nReply with ONLY JSON: {"key_points":[{"point":"…","importance":"critical|important|minor","category":"concept|requirement|procedure|definition|table|diagram|relationship","source_ids":["S1"]}]}`}]});
+  (r.key_points||[]).forEach(k=>{const src=citeMapList(k.source_ids,map);if(src.length&&k.point)pts.push({point:k.point,importance:["critical","important","minor"].includes(k.importance)?k.importance:"important",category:k.category||"concept",refs:src.map(s=>({doc_id:s.doc_id,page:s.page,loc:s.loc,heading:s.heading,chunk:s.text}))})})}
+ const rank={critical:0,important:1,minor:2};pts.sort((a,b)=>rank[a.importance]-rank[b.importance]);pts=pts.slice(0,32).map((p,i)=>({id:"K"+(i+1),...p}));
+ idx.keypoints=pts;idx.keypoints_for=idx.chars;await idbPut(idxKey(doc.id),idx);return pts}
+async function evaluateSummary(docId,summaryText,progress=()=>{}){
+ const words=(summaryText.match(/\b[\w.-]+\b/g)||[]).length;if(words<1)throw new Error("The summary file has no readable text.");
+ const [entry]=await loadEntries([docId],progress);const kps=await docKeyPoints(entry,progress);
+ if(!kps.length)throw new Error("Key concepts could not be identified in this document.");
+ const ev=[];kps.forEach(k=>k.refs.forEach(r=>{const c=entry.idx.chunks.find(x=>x.page===r.page&&x.text===r.chunk)||entry.idx.chunks.find(x=>x.page===r.page);if(c&&!ev.some(e=>e.c===c))ev.push({doc:entry.doc,c})}));
+ retrieve([entry],summaryText.slice(0,4000),{k:10,budget:14000,neighbors:false}).forEach(x=>{if(!ev.some(e=>e.c===x.c))ev.push(x)});
+ let used=0;const evid=ev.filter(x=>(used+=x.c.text.length)<=60000);const {text,map}=sourceBlock(evid);
+ progress("Comparing the summary with the document…");
+ const kpText=kps.map(k=>`${k.id} [${k.importance}] ${k.point} (${k.refs.map(r=>r.loc).join(", ")})`).join("\n");
+ const r=await AI.json({max_tokens:4500,system:`You are a fair senior piping engineering instructor evaluating how well a trainee understood a training document.
+Rules: judge technical understanding, not word matching. Accept correct explanations in different words. Do not penalise concise writing if the important concepts are covered. Do not reward length or irrelevant content. Weight critical engineering concepts far more than minor details. Base every finding on the KEY POINTS and SOURCES of the document; never claim something is missing unless it is a listed key point, and never mark a statement wrong unless a source contradicts it or it is technically wrong for the stated context. Cite sources for every inaccuracy.`,
+  messages:[{role:"user",content:`DOCUMENT: “${entry.doc.title}”\n\nKEY POINTS the trainee should understand (id, importance, point, pages):\n${kpText}\n\nSOURCES (document extracts):\n\n${text}\n\nTRAINEE SUMMARY (${words} words):\n"""\n${summaryText.slice(0,24000)}\n"""\n\nEvaluate. Score out of 10 for technical completeness and accuracy (critical points dominate; technical errors reduce the score). Every key point must appear in exactly one of covered, partially_covered or missing.\nReply with ONLY JSON:\n{"score_out_of_10":7.5,"covered":[{"key_point_id":"K1","comment":"what the trainee explained correctly"}],"partially_covered":[{"key_point_id":"K2","comment":"what is missing or weak"}],"missing":[{"key_point_id":"K3","why_it_matters":"…"}],"inaccuracies":[{"trainee_statement":"quote from the summary","problem":"why it is wrong or misleading","correct_information":"what the document says","source_ids":["S4"]}],"recommendations":["specific action, e.g. re-study section X on page Y"],"overall_feedback":"2-4 sentences"}`}]});
+ const K=Object.fromEntries(kps.map(k=>[k.id,k]));const kp=id=>K[String(id).trim()];
+ const pg=k=>k.refs.map(r=>r.loc+(r.heading?` (${r.heading})`:"")).join("; ");
+ const covered=(r.covered||[]).filter(x=>kp(x.key_point_id)).map(x=>({point:kp(x.key_point_id).point,importance:kp(x.key_point_id).importance,comment:x.comment||"",pages:pg(kp(x.key_point_id))}));
+ const partial=(r.partially_covered||[]).filter(x=>kp(x.key_point_id)).map(x=>({point:kp(x.key_point_id).point,importance:kp(x.key_point_id).importance,comment:x.comment||"",pages:pg(kp(x.key_point_id))}));
+ const missing=(r.missing||[]).filter(x=>kp(x.key_point_id)).map(x=>({point:kp(x.key_point_id).point,importance:kp(x.key_point_id).importance,comment:x.why_it_matters||"",pages:pg(kp(x.key_point_id))}));
+ const inacc=(r.inaccuracies||[]).map(x=>({statement:x.trainee_statement||"",problem:x.problem||"",correct:x.correct_information||"",pages:citeMapList(x.source_ids,map).map(s=>s.loc+(s.heading?` (${s.heading})`:"")).join("; ")})).filter(x=>x.statement&&x.pages);
+ let score=Math.max(0,Math.min(10,Number(r.score_out_of_10)||0));score=Math.round(score*10)/10;
+ return {v:1,method:"ai",doc_id:entry.doc.id,reference_document:entry.doc.title,score,words,covered,partial,missing,inaccuracies:inacc,recommendations:(r.recommendations||[]).slice(0,8),overall:r.overall_feedback||"",key_points:kps.length,ts:new Date().toISOString()}}
+function summaryEvalHTML(x){if(!x)return "";const li=(a,f)=>a.length?`<ul>${a.map(f).join("")}</ul>`:'<p class="muted">None.</p>';const imp=i=>i==="critical"?'<b class="late">critical</b>':i==="important"?'<span class="due">important</span>':'<span class="muted">minor</span>';
+ return `<h3>AI summary evaluation · ${esc(x.reference_document||"")}</h3><p style="font-size:1.4rem;margin:4px 0"><b>${esc(x.score)} / 10</b> <span class="muted">${x.words} words · compared with ${x.key_points} key points of the document</span></p>
+ <h4>1. Overall score</h4><p>${esc(x.score)} out of 10 for technical completeness and accuracy.</p>
+ <h4>2. Correctly covered points</h4>${li(x.covered,c=>`<li><span class="ok">✓</span> ${esc(c.point)} ${imp(c.importance)}${c.comment?` — <span class="muted">${esc(c.comment)}</span>`:""} <span class="page-badge">${esc(c.pages)}</span></li>`)}
+ ${x.partial&&x.partial.length?`<h4>Partly covered</h4>${li(x.partial,c=>`<li>◐ ${esc(c.point)} ${imp(c.importance)} — ${esc(c.comment)} <span class="page-badge">${esc(c.pages)}</span></li>`)}`:""}
+ <h4>3. Missing important points</h4>${li(x.missing,c=>`<li>✗ ${esc(c.point)} ${imp(c.importance)}${c.comment?` — <span class="muted">${esc(c.comment)}</span>`:""} <span class="page-badge">${esc(c.pages)}</span></li>`)}
+ <h4>4. Technical inaccuracies</h4>${li(x.inaccuracies,c=>`<li><b>“${esc(c.statement)}”</b><br>${esc(c.problem)}<br><span class="ok">Document:</span> ${esc(c.correct)} <span class="page-badge">${esc(c.pages)}</span></li>`)}
+ <h4>5. Improvement recommendations</h4>${li(x.recommendations,r=>`<li>${esc(r)}</li>`)}
+ <h4>6. Overall feedback</h4><p>${esc(x.overall)}</p><p class="muted">AI evaluation based only on the selected document. Your trainer makes the final review.</p>`}
+
+/* ============================ 3. AI QUIZ ============================ */
+const QTYPE={multiple_choice:"mcq",true_false:"true_false",short_answer:"short_answer",multiple_select:"multiple_select",fill_blank:"fill_blank"};
+async function generateQuiz({doc_ids,count=10,difficulty="medium",types=["multiple_choice"],topic=""},progress=()=>{}){
+ const entries=await loadEntries(doc_ids,progress);
+ let t=types.includes("mixed")?["mcq","true_false","short_answer"].concat(types.filter(x=>x!=="mixed").map(x=>QTYPE[x])):types.map(x=>QTYPE[x]).filter(Boolean);t=[...new Set(t)];if(!t.length)t=["mcq"];
+ let list;
+ if(topic.trim()){list=retrieve(entries,topic,{k:Math.max(12,count*2),budget:50000});const tt=aiTok(topic);list=list.filter(x=>tt.some(t=>x.c.tok.includes(t)));if(!list.length)throw new Error(`The topic “${topic}” was not found in the selected document(s). Clear the topic to use the entire document, or choose a suggested topic.`)}
+ else list=evenSample(entries,60000).sort((a,b)=>a.doc.id-b.doc.id||a.c.page-b.c.page);
+ const {text,map}=sourceBlock(list);
+ const diffRule=difficulty==="mixed"?"Mix difficulties: about one third easy (recall of key facts and definitions), one third medium (understanding why/how), one third hard (applying the document's rules to a practical design scenario).":difficulty==="easy"?"Easy: recall of key facts, definitions and stated requirements.":difficulty==="hard"?"Hard: apply the document's requirements to practical piping design scenarios, compare alternatives, find the correct arrangement; still answerable only from the sources.":"Medium: test understanding of why and how — reasons, conditions, relationships between concepts.";
+ const qs=[];let note="";const seen=new Set();
+ for(let round=0;round<2&&qs.length<count;round++){const need=count-qs.length;const ask=Math.min(30,need+Math.ceil(need*0.3)+1);
+  progress(round?`Generating ${need} more question(s)…`:`Analysing the document(s) and writing ${count} questions…`);
+  const r=await AI.json({max_tokens:Math.min(16000,1200+ask*650),temperature:0.4,system:`You are a senior piping engineering instructor writing a source-based quiz (like NotebookLM) for trainees. Use ONLY the SOURCES. Never test anything absent from them. Never invent values or requirements.`,
+   messages:[{role:"user",content:`SOURCES:\n\n${text}\n\nFirst identify the real engineering concepts, requirements, definitions, procedures and relationships in the sources${topic?` related to “${topic}”`:""}. Then write ${ask} quiz questions that test understanding of them, spread across the material, not word recognition.\nAllowed types: ${t.join(", ")} (spread across these). ${diffRule}\nRules:\n- mcq: 4 options, exactly one clearly correct; distractors technically plausible but clearly wrong according to the sources; "answer" = index (0-3).\n- true_false: options ["True","False"]; "answer" = 0 for True, 1 for False; the statement must be unambiguous.\n- multiple_select: 4-5 options, 2-3 correct; "answer" = array of indices.\n- fill_blank: one blank shown as "____" replacing a key term or value; "answer" = the exact term; "accepted_answers" = acceptable variants.\n- short_answer: "answer" = model answer (1-3 sentences); "key_points" = 2-4 points a correct answer must contain.\n- option_rationales: one sentence per option saying why it is right or wrong (empty array for fill_blank/short_answer).\n- explanation: why the answer is correct, citing the requirement.\n- source_ids: the source(s) that support the question AND answer.\n- evidence_quote: a short VERBATIM quote (5-30 words) copied from the cited source that proves the answer.\n- concept: the concept or section tested (short).\n- No repeated or overlapping questions${qs.length?". Do NOT repeat these existing questions: "+qs.map(q=>q.prompt).join(" | ").slice(0,3000):""}.\nIf the sources cannot support ${ask} meaningful questions, write fewer and explain in "insufficient_note".\nReply with ONLY JSON: {"questions":[{"type":"mcq","difficulty":"easy|medium|hard","concept":"…","question":"…","options":["…"],"answer":0,"accepted_answers":[],"key_points":[],"option_rationales":["…"],"explanation":"…","source_ids":["S1"],"evidence_quote":"…"}],"insufficient_note":""}`}]});
+  if(r.insufficient_note)note=r.insufficient_note;
+  const cand=[];for(const q of r.questions||[]){const v=validateQ(q,map,t);if(!v)continue;const key=normTxt(v.prompt).slice(0,80);if(seen.has(key))continue;seen.add(key);cand.push(v)}
+  progress("Checking every answer key against the source pages…");
+  const ok=await verifyQuestions(cand,map);qs.push(...ok)}
+ const final=qs.slice(0,count).map((q,i)=>({...q,id:"Q"+(i+1)}));
+ if(!final.length)throw new Error("No reliable questions could be generated from the selected document(s)."+(note?" "+note:""));
+ const titles=entries.map(e=>e.doc.title);
+ const quiz={id:Date.now(),title:(topic?topic+" — ":"")+(titles.length>1?titles.length+" documents":titles[0]),doc_ids:entries.map(e=>e.doc.id),created:new Date().toLocaleString(),username:me&&me.role==="trainer"?"Trainer":"Trainee",settings:{count,difficulty,types,topic},questions:final,attempts:[],current:{},
+  note:final.length<count?`Only ${final.length} of ${count} questions could be generated reliably from the selected material.${note?" "+note:""}`:""};
+ localData.assessments.unshift(quiz);localData.assessments=localData.assessments.slice(0,60);persistLocal();logLocal("Generated AI quiz",quiz.title);return quiz}
+function validateQ(q,map,types){if(!q||!q.question)return null;let type=String(q.type||"").toLowerCase();if(!types.includes(type))return null;
+ const src=citeMapList(q.source_ids,map);if(!src.length)return null;
+ const support=src.map(s=>s.text).join("\n");if(!q.evidence_quote||!quoteSupported(q.evidence_quote,support))return null;
+ let options=Array.isArray(q.options)?q.options.map(String):[],answer=q.answer,kind="single";
+ if(type==="mcq"){if(options.length<3||options.length>5||new Set(options.map(normTxt)).size!==options.length)return null;answer=Number(answer);if(!(answer>=0&&answer<options.length))return null}
+ else if(type==="true_false"){options=["True","False"];if(answer===true||/^true$/i.test(answer))answer=0;else if(answer===false||/^false$/i.test(answer))answer=1;answer=Number(answer);if(answer!==0&&answer!==1)return null}
+ else if(type==="multiple_select"){kind="multi";if(options.length<3)return null;answer=(Array.isArray(answer)?answer:[answer]).map(Number).filter(i=>i>=0&&i<options.length);answer=[...new Set(answer)].sort();if(answer.length<1||answer.length>=options.length)return null}
+ else if(type==="fill_blank"){kind="fill";options=[];if(!/_{2,}/.test(q.question)||!answer)return null;answer=String(answer)}
+ else if(type==="short_answer"){kind="open";options=[];if(!answer)return null;answer=String(answer)}
+ const rat=Array.isArray(q.option_rationales)?q.option_rationales.map(String):[];
+ const s0=src[0];
+ return {kind,type,prompt:String(q.question).trim(),options,answer,accepted:[String(answer)].concat(q.accepted_answers||[]).map(String),key_points:(q.key_points||[]).map(String),rubric:(q.key_points&&q.key_points.length?q.key_points:[String(answer)]).map(String),rationales:options.map((o,i)=>rat[i]||""),explanation:String(q.explanation||""),concept:String(q.concept||s0.heading||"General"),difficulty:q.difficulty||"medium",evidence:String(q.evidence_quote),
+  sources:src.map(s=>({doc_id:s.doc_id,title:s.title,heading:s.heading||"—",loc:s.loc,page:s.page})),src:{title:s0.title,heading:s0.heading||"—",loc:s0.loc,doc_id:s0.doc_id},doc_title:s0.title,page:src.map(s=>s.loc).filter((v,i,a)=>a.indexOf(v)===i).join(", "),hint:`Review ${s0.heading?"“"+s0.heading+"”, ":""}${s0.loc} of “${s0.title}”.`,_sids:src.map(s=>s.id)}}
+async function verifyQuestions(cands,map){if(!cands.length)return [];
+ const used=[...new Set(cands.flatMap(q=>q._sids))];const srcText=used.map(id=>`[${id}] ${map[id].title} | ${map[id].loc}\n${map[id].text}`).join("\n\n---\n\n");
+ const qText=cands.map((q,i)=>`V${i+1} (${q.type}, sources ${q._sids.join(",")}): ${q.prompt}\n${q.options.length?q.options.map((o,j)=>`  ${j}. ${o}`).join("\n")+"\n":""}  ANSWER KEY: ${Array.isArray(q.answer)?q.answer.join(","):q.answer}${q.kind==="single"||q.kind==="multi"?" ("+[].concat(q.answer).map(j=>q.options[j]).join(" / ")+")":""}`).join("\n\n");
+ try{const r=await AI.json({max_tokens:3000,temperature:0,system:"You are a strict technical reviewer of quiz questions for piping engineering trainees. Judge only against the given sources.",
+   messages:[{role:"user",content:`SOURCES:\n\n${srcText}\n\nQUESTIONS:\n\n${qText}\n\nFor each question check: (a) the question and its answer are fully supported by its cited sources, (b) the answer key is correct, (c) for mcq/true_false exactly one option is correct and the wording is unambiguous; for multiple_select the keyed set is exactly the correct set.\nReply with ONLY JSON: {"results":[{"id":"V1","supported":true,"key_correct":true,"unambiguous":true,"issue":""}]}`}]});
+  const res=Object.fromEntries((r.results||[]).map(x=>[String(x.id),x]));
+  return cands.filter((q,i)=>{const x=res["V"+(i+1)];return x&&x.supported!==false&&x.key_correct!==false&&x.unambiguous!==false})}
+ catch(e){return cands.map(q=>({...q,unverified:true}))}}
+async function gradeQuestion(quiz,q,ans){
+ if(q.kind==="single"){const ok=Number(ans)===q.answer;return {ok,score:ok?1:0,correct:q.answer,option_rationales:q.rationales,feedback:q.explanation}}
+ if(q.kind==="multi"){const a=[...new Set([].concat(ans||[]).map(Number))].sort();const ok=a.join(",")===q.answer.join(",");return {ok,score:ok?1:0,correct:q.answer,option_rationales:q.rationales,feedback:q.explanation}}
+ const txt=String(ans||"").trim();if(!txt)return {ok:false,score:0,correct:q.answer,feedback:"No answer given. "+q.explanation};
+ if(q.kind==="fill"&&q.accepted.some(a=>normTxt(a)===normTxt(txt)))return {ok:true,score:1,correct:q.answer,option_rationales:[],feedback:q.explanation};
+ try{const r=await AI.json({max_tokens:700,temperature:0,system:"You grade piping engineering trainee answers by technical meaning, not exact wording. Use only the source evidence.",
+   messages:[{role:"user",content:`QUESTION: ${q.prompt}\nMODEL ANSWER: ${q.answer}\n${q.key_points.length?"KEY POINTS: "+q.key_points.join("; ")+"\n":""}SOURCE EVIDENCE (${q.src.title}, ${q.page}): "${q.evidence}"\nTRAINEE ANSWER: """${txt.slice(0,3000)}"""\n\n${q.kind==="fill"?"This is a fill-in-the-blank: accept spelling variants, abbreviations and equivalent terms only if technically identical.":"Accept technically correct answers in different words; partial credit for partly correct answers."}\nReply with ONLY JSON: {"score":0.0-1.0,"verdict":"correct|partially correct|incorrect","feedback":"1-2 sentences: what was right, what was missing or wrong"}`}]});
+  const sc=Math.max(0,Math.min(1,Number(r.score)||0));return {ok:sc>=0.6,score:sc>=0.6?1:0,correct:q.answer,option_rationales:[],feedback:`${r.verdict?r.verdict[0].toUpperCase()+r.verdict.slice(1)+". ":""}${r.feedback||""}`,explanation:q.explanation}}
+ catch(e){const kp=(q.key_points.length?q.key_points:[q.answer]).map(k=>aiTok(k));const at=new Set(aiTok(txt));const hit=kp.filter(k=>k.length&&k.filter(t=>at.has(t)).length/k.length>=0.5).length;const ok=hit/kp.length>=0.6;
+  return {ok,score:ok?1:0,correct:q.answer,option_rationales:[],feedback:`Graded by keyword match because the AI server is unavailable (${e.message}). ${q.explanation}`}}}
+function answerText(q,a){if(a==null||a===""||(Array.isArray(a)&&!a.length))return "(no answer)";if(q.kind==="single")return q.options[a]??String(a);if(q.kind==="multi")return [].concat(a).map(i=>q.options[i]).join("; ");return String(a)}
+async function explainQuestion(q,selected){const doc=localData.docs.find(d=>d.id===q.src.doc_id);
+ const entries=[];for(const id of [...new Set(q.sources.map(s=>s.doc_id))]){const d=localData.docs.find(x=>x.id===id);if(d)entries.push({doc:d,idx:await ensureIndex(d)})}
+ const list=[];entries.forEach(e=>e.idx.chunks.filter(c=>q.sources.some(s=>s.doc_id===e.doc.id&&s.page===c.page)).forEach(c=>list.push({doc:e.doc,c})));
+ const {text,map}=sourceBlock(list.slice(0,10));
+ const r=await AI.json({max_tokens:1500,system:"You are a piping engineering tutor. Explain using ONLY the sources; cite [S#] after each point.",
+  messages:[{role:"user",content:`SOURCES:\n\n${text}\n\nQUIZ QUESTION: ${q.prompt}\n${q.options.length?"OPTIONS: "+q.options.join(" | ")+"\n":""}CORRECT ANSWER: ${answerText(q,q.answer)}\nTRAINEE'S ANSWER: ${selected||"(not answered yet)"}\n\nExplain the underlying concept, why the correct answer is right${selected?" and, if the trainee's answer differs, why it is wrong":""}, in 3-6 short bullet points.\nReply with ONLY JSON: {"bullet_points":["… [S1]"]}`}]});
+ const used=new Set();const bp=(r.bullet_points||[]).map(b=>String(b).replace(/\[(S\d+)\]/g,(m,id)=>{if(map[id]){used.add(id);return `(${map[id].loc})`}return ""}));
+ return {bullet_points:bp,sources:[...used].map(id=>({doc_title:map[id].title,heading:map[id].heading||"—",page:map[id].loc}))}}
+
+/* ---------- local API routes for the paused endpoints ---------- */
+function quizGaps(){const m={};localData.assessments.forEach(z=>(z.attempts||[]).forEach(a=>(a.detail||[]).forEach(d=>{const k=d.concept||"General";m[k]=m[k]||{c:0,n:0};m[k].n++;if(d.ok)m[k].c++})));
+ return Object.entries(m).map(([topic,v])=>({topic,percent:Math.round(v.c*100/v.n),weak:v.n>=2&&v.c/v.n<0.6,n:v.n})).sort((a,b)=>a.percent-b.percent)}
+function quizSummaryList(){return localData.assessments.map(z=>({id:z.id,title:z.title,n:z.questions.length,best:(z.attempts||[]).length?Math.max(...z.attempts.map(a=>a.percent)):null,username:z.username||"Trainee",created:z.created,kind:"quiz"}))}
+function quizAverage(){const a=localData.assessments.flatMap(z=>z.attempts||[]);return a.length?Math.round(a.reduce((s,x)=>s+x.percent,0)/a.length):null}
+async function aiApi(p,method,b){
+ const z=id=>{const q=localData.assessments.find(x=>String(x.id)===String(id));if(!q)throw Error("Quiz not found");return q};
+ if(p==="gaps")return quizGaps();
+ if(p==="assess"&&method==="GET")return quizSummaryList();
+ if(p==="results")return localData.assessments.flatMap(q=>(q.attempts||[]).map(a=>({username:q.username||"Trainee",title:q.title,kind:"AI quiz",score:a.score,total:a.total,ts:a.ts})));
+ if(p==="quizzes/generate")return generateQuiz(b,window.pmProgress||(()=>{}));
+ if(p==="quizzes/explain"){const q=localData.assessments.flatMap(x=>x.questions.map(y=>({x,y}))).find(o=>o.y.id===b.question_id&&o.y.prompt===b.question);if(!q)throw Error("Question not found");return explainQuestion(q.y,b.selected_answer)}
+ let m;
+ if((m=p.match(/^assess\/(\d+)$/)))return z(m[1]);
+ if((m=p.match(/^assess\/(\d+)\/history$/)))return (z(m[1]).attempts||[]);
+ if((m=p.match(/^assess\/(\d+)\/grade$/))){const quiz=z(m[1]);const q=quiz.questions.find(x=>x.id===b.question_id);const r=await gradeQuestion(quiz,q,b.answer);quiz.current=quiz.current||{};quiz.current[q.id]={answer:b.answer,...r};persistLocal();return r}
+ if((m=p.match(/^assess\/(\d+)\/submit$/))){const quiz=z(m[1]);const cur=quiz.current||{};const detail=[];
+  for(let i=0;i<quiz.questions.length;i++){const q=quiz.questions[i],a=(b.answers||[])[i];let g=cur[q.id];
+   const empty=a==null||a===""||(Array.isArray(a)&&!a.length);
+   if(!g||JSON.stringify(g.answer)!==JSON.stringify(a))g=empty?{ok:false,score:0,feedback:"Not answered."}:await gradeQuestion(quiz,q,a);
+   detail.push({question_id:q.id,prompt:q.prompt,options:q.options,option_rationales:q.rationales,ok:!!g.ok,your:answerText(q,a),correct_text:answerText(q,q.answer),explanation:(g.feedback&&g.feedback!==q.explanation?g.feedback+" ":"")+q.explanation,source:q.sources.map(s=>`${s.title} · ${s.heading!=="—"?s.heading+" · ":""}${s.loc}`).join(" | "),concept:q.concept,unanswered:empty})}
+  const score=detail.filter(d=>d.ok).length,total=detail.length;const att={ts:new Date().toLocaleString(),score,total,percent:Math.round(score*100/total),detail};
+  quiz.attempts=quiz.attempts||[];quiz.attempts.push(att);quiz.current={};persistLocal();logLocal("Completed AI quiz",`${quiz.title}: ${att.percent}%`);return att}
+ if((m=p.match(/^questions\/(.+)\/flag$/))){const [zid,qid]=m[1].split("_");const q=localData.assessments.flatMap(x=>x.questions.map(y=>({x,y}))).find(o=>String(o.x.id)===zid&&o.y.id===qid);localData.flags.push({id:uid(),prompt:q?q.y.prompt:m[1],source:q?q.y.doc_title+" "+q.y.page:"",username:"Trainee",note:b.note||""});persistLocal();return {ok:true}}
+ if(p==="chats"&&method==="GET")return localData.chats;
+ throw Error(`This local function is not available: ${method} ${p}`)}
+/*AI_LAYER_END*/
+
+const send=m=>(p,b)=>api(p,{method:m,headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}),post=send("POST"),patch=send("PATCH"),put=send("PUT");
+
+const TABS={trainee:["My plan","Assistant","Roadmap","Documents","Quizzes","Summaries","Assignments","Drawings"],
+ trainer:["Review queue","Roadmap","Documents","Assessments","Summaries","Assignments","Trainees","Assistant"],developer:["System","Trainers","Audit"]};
+function mdLite(s){const lines=esc(s).split("\n");let h="",ul=null;const close=()=>{if(ul){h+=`</${ul}>`;ul=null}};const inl=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[(\d+)\]/g,'<sup class="page-badge" style="margin-left:2px">$1</sup>');
+ for(const l of lines){const t=l.trim();let m;if((m=t.match(/^#{1,4}\s+(.*)/))){close();h+=`<h4>${inl(m[1])}</h4>`}else if((m=t.match(/^[-*•]\s+(.*)/))){if(ul!=="ul"){close();h+="<ul>";ul="ul"}h+=`<li>${inl(m[1])}</li>`}else if((m=t.match(/^\d+[.)]\s+(.*)/))){if(ul!=="ol"){close();h+="<ol>";ul="ol"}h+=`<li>${inl(m[1])}</li>`}else{close();if(t)h+=`<p>${inl(t)}</p>`}}close();return h}
+function msgHTML(m){if(m.role=="user")return `<div class="bub">${esc(m.content)}</div>`;
+ const conflicts=m.conflicts||(m.conflict?[m.conflict]:[]);
+ return `<div class="card ${m.answered?"":"warn"}">${m.answered?mdLite(m.content):`<p>${esc(m.content).replace(/\n/g,"<br>")}</p>`}</div>`+
+ conflicts.map(c=>`<div class="card warn"><b>Conflict between documents${c.topic?": "+esc(c.topic):""}</b><p>The selected documents give different values for ${esc(c.unit)}. Check the controlling document before relying on either.</p>${c.values.map(v=>`<p><b>${esc(v.value)}</b>: ${v.sources.map(cite).join("; ")}</p>`).join("")}</div>`).join("")+
+ (m.answered?`<div class="card src"><h3>Supporting information</h3>${m.sources.map(x=>`<p><b>[${x.n}] ${cite(x)}</b><br>${esc(x.support||String(x.text||"").slice(0,240)+"…")}</p><details><summary class="muted">Source text on ${esc(x.loc)}</summary><p class="muted" style="white-space:pre-wrap">${esc(x.text||"")}</p></details>`).join("")}</div><div class="card refbox"><h3>Reference box</h3><table><tr><th>Document</th><th>Section / clause</th><th>Page(s)</th></tr>${m.refs.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.heading)}</td><td>${esc(x.pages.join(", "))}</td></tr>`).join("")}</table></div>`:"")}
+const cite=s=>`${esc(s.title)} › ${esc(s.heading)}, ${esc(s.loc)}`;
+let me=null,tab="";
+// One-shot document hand-offs from the trainee Study Hub.
+window.ppAssistantDocId=null;window.ppQuizDocId=null;
+// Presentation/reference build: no sign-in, sign-up, or password screen.
+// Starts directly in the trainee workspace. The receiving platform should
+// implement its own access-control layer if authentication is later required.
+async function boot(){me={role:"trainee",full_name:"Trainee",must_change:false};shell()}
+function updateReviewQueueBadge(count){
+ const b=[...document.querySelectorAll('#nav button')].find(x=>x.dataset.t==="Review queue");
+ if(b)b.textContent=count>0?`Review queue (${count})`:"Review queue";
+}
+async function refreshReviewQueueBadge(){
+ if(!me||me.role!=="trainer")return;
+ try{const q=await api("queue");updateReviewQueueBadge(Number(q.pending_total)||0)}catch(e){}
+}
+function shell(){tab=TABS[me.role][0];$("#app").innerHTML=`<header><b>PipingMentor AI <small id="hv" style="font-weight:400;opacity:.85"></small></b><span><label for="role-preview" style="color:#fff">Preview module</label> <select id="role-preview" aria-label="Preview module"><option value="trainee">Trainee</option><option value="trainer">Trainer</option><option value="developer">MASEL</option></select></span></header><nav id="nav"></nav><main id="main"></main>`;
+ api("version").then(v=>{const e=$("#hv");if(e)e.textContent="v"+v.version+" · LOCAL DATA · DOCUMENT-GROUNDED AI"}).catch(()=>{});
+ const renderNav=()=>{$("#nav").innerHTML=TABS[me.role].map(t=>`<button data-t="${t}">${t}</button>`).join("");};
+ $("#role-preview").value=me.role;$("#role-preview").onchange=e=>{me.role=e.target.value;me.full_name=me.role==="developer"?"MASEL":me.role==="trainer"?"Trainer":"Trainee";tab=TABS[me.role][0];renderNav();go()};
+ renderNav();$("#nav").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;window.ppPlanTargetMonth=null;window.ppOpenAssignmentId=null;go()}};go()}
+async function go(){document.querySelectorAll("#nav button").forEach(b=>b.className=b.dataset.t==tab?"on":"");const mainEl=$("#main");if(mainEl){const wide=me.role==="trainee"&&tab==="Quizzes";mainEl.classList.toggle("quiz-wide",wide);mainEl.classList.remove("nb-main-wide");}
+ try{await VIEWS[tab]()}catch(e){$("#main").innerHTML=`<p class="warn">${esc(e.message)}</p>`}}
+const bar=(d,k)=>document.querySelectorAll(`[${k}]`).forEach(x=>d(x));
+async function resetsCard(){return ""}
+function wireResets(){bar(b=>b.onclick=async()=>{const p=prompt("Temporary password (10+ characters). The user must change it at next sign-in.");if(p){try{await patch("users/"+b.dataset.rs,{password:p});go()}catch(e){alert(e.message)}}},"data-rs")}
+const flagBtn=()=>bar(b=>b.onclick=async()=>{const n=prompt("What is wrong with this question?");if(n===null)return;try{await post("questions/"+b.dataset.fl+"/flag",{note:n});b.textContent="Reported";b.disabled=true}catch(e){alert(e.message)}},"data-fl");
+function openPlanTarget(target, month=null, assignmentId=null){
+ const tabs={roadmap:"Roadmap",documents:"Documents",quizzes:"Quizzes",summaries:"Summaries",assignments:"Assignments"};
+ tab=tabs[String(target||"").toLowerCase()]||"Roadmap";
+ window.ppPlanTargetMonth=month===""||month==null?null:Number(month);
+ window.ppOpenAssignmentId=assignmentId==null?null:Number(assignmentId);
+ go();
+}
+const VIEWS={
+async "My plan"(){
+ const c=await api("coach"),o=c.overview||{},recs=c.recommendations||[],tasks=c.upcoming_assignments||[],f=c.recent_feedback;
+ const metric=(label,value,detail="")=>`<div class="plan-metric"><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(value)}</div>${detail?`<div class="muted">${esc(detail)}</div>`:""}</div>`;
+ const recommendationCards=recs.length?recs.map(r=>`<div class="card plan-rec" data-plan-target="${esc(r.target_tab||"roadmap")}" data-plan-month="${r.month??""}" role="button" tabindex="0"><div><b>${esc(r.message)}</b>${r.month!=null?`<p class="muted">Related to ${Number(r.month)===0?"General":`Month ${esc(r.month)}`}</p>`:""}</div><button class="plan-action" tabindex="-1">${esc(r.action_label||"Open") } →</button></div>`).join(""):(c.messages||[]).map(m=>`<div class="card">${esc(m)}</div>`).join("")||'<p class="muted">No recommendations right now. Keep up your progress.</p>';
+ const assignmentCards=tasks.length?tasks.map(a=>{
+  const due=a.due_date?`<span class="plan-badge ${a.is_overdue?"overdue":"upcoming"}">${a.is_overdue?"Overdue · ":"Due · "}${esc(a.due_date)}</span>`:'<span class="plan-badge">No due date</span>';
+  const status=({not_submitted:"Not submitted",submitted:"Submitted · awaiting review",approved:"Approved",revise:"Revision requested",revision_requested:"Revision requested"})[a.status]||a.status;
+  return `<div class="row"><span><b>Sr. #${esc(a.sr_no)} · ${esc(a.title)}</b><br>${due} <span class="muted">${esc(status)}</span></span><button class="alt" data-open-plan-assignment="${a.id}">Open Assignment →</button></div>`;
+ }).join(""):'<p class="muted">There are no active assignments yet.</p>';
+ const feedback=f?`<div class="card plan-feedback"><h3>Recent Trainer Feedback</h3><p><b>${esc(f.status_label||"Trainer update")}</b> · ${esc(f.title||"")}</p><p>${esc(f.message||f.comment||"Your Trainer updated this work.")}</p><p class="muted">${esc(f.reviewer||"trainer")} · ${esc(f.updated_at||"")}${f.score!=null?` · Score ${esc(f.score)}/100`:""}</p></div>`:"";
+ const avg=o.avg_quiz_score==null?"—":`${o.avg_quiz_score}%`;
+ $("#main").innerHTML=`<h2>My plan</h2><div class="plan-overview">${metric("Roadmap Completion",`${Number(o.roadmap_percent)||0}%`,`${Number(o.roadmap_completed)||0} of ${Number(o.roadmap_total)||0} topics`)}${metric("Quizzes Taken / Avg Score",`${Number(o.quizzes_taken)||0} / ${avg}`)}${metric("Summaries Reviewed",`${Number(o.summaries_reviewed)||0} / ${Number(o.summaries_submitted)||0}`,"Reviewed / submitted")}${metric("Assignments Completed",`${Number(o.assignments_completed)||0} / ${Number(o.assignments_active)||0}`,"Completed / active")}</div>${feedback}<h2>Your AI trainer says</h2>${recommendationCards}<div class="card"><h2>Upcoming &amp; Overdue Assignments</h2>${assignmentCards}</div>`;
+ bar(card=>{const open=()=>openPlanTarget(card.dataset.planTarget,card.dataset.planMonth);card.onclick=open;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}},"data-plan-target");
+ bar(b=>b.onclick=()=>openPlanTarget("assignments",null,b.dataset.openPlanAssignment),"data-open-plan-assignment");
+},
+async Assistant(){const D=await api("docs");const T=me.role==="trainer";const docs=D.filter(d=>T||d.published);const st=await AI.getStatus(true);
+ const mine=()=>localData.chats.filter(c=>c.role===me.role);const save=()=>{for(;;){try{persistLocal();return}catch(e){const old=mine().pop();if(!old)throw e;localData.chats=localData.chats.filter(c=>c!==old)}}};
+ const newChat=ids=>{const c={id:uid(),role:me.role,title:"New chat",doc_ids:ids,messages:[],updated:Date.now()};localData.chats.unshift(c);const m=mine();if(m.length>25)localData.chats=localData.chats.filter(x=>x!==m[m.length-1]);save();return c};
+ const pre=Number(window.ppAssistantDocId)||null;window.ppAssistantDocId=null;
+ let cur=mine().find(c=>c.id===window.ppChatId)||mine()[0]||null;
+ if(pre&&docs.some(d=>d.id===pre)){if(!cur||cur.messages.length)cur=newChat([pre]);else{cur.doc_ids=[pre];save()}}
+ if(!cur)cur=newChat(docs.length===1?[docs[0].id]:[]);window.ppChatId=cur.id;
+ cur.doc_ids=cur.doc_ids.filter(id=>docs.some(d=>d.id===id));
+ const stLine=!st.reachable?`<div class="card warn"><b>The AI server is not running.</b><p class="muted">Double-click <b>Start PipingMentor AI.bat</b> in the application folder and keep its window open, then reopen this tab. Your documents and chats are unaffected.</p></div>`:!st.configured?`<div class="card warn"><b>The AI server is running but not configured.</b><p class="muted">${esc(st.reason||"")}. Edit <b>ai_config.env</b> and restart the server.</p></div>`:`<p class="muted">Connected to the AI model (${esc(st.model)}). Answers use only the documents selected for this chat and cite their pages.</p>`;
+ $("#main").innerHTML=`<h2>AI Assistant</h2>${stLine}<button class="alt" id="ctog">Chats</button><div class="chat"><div class="side" id="cside"><div style="padding:8px;border-bottom:1px solid var(--line)"><button id="cnew" style="width:100%">+ New chat</button></div><div class="list">${mine().map(c=>`<div class="ci ${c.id===cur.id?"on":""}" data-ci="${c.id}"><div class="t">${esc(c.title)}</div><div class="a"><span class="muted" style="font-size:.82rem">${c.messages.filter(m=>m.role==="user").length} question(s)</span><button data-cren="${c.id}">Rename</button><button data-cdel="${c.id}">Delete</button></div></div>`).join("")}</div></div>
+ <div class="main2"><div class="card" style="margin:0 0 8px;padding:10px 14px"><b>Documents for this chat</b> <span class="muted" id="cdn">${cur.doc_ids.length?cur.doc_ids.length+" selected: "+esc(docs.filter(d=>cur.doc_ids.includes(d.id)).map(d=>d.title).join(", ")):"none selected"}</span><details id="cdd" ${cur.doc_ids.length&&!window.ppDocsOpen?"":"open"}><summary>Choose documents</summary>${docs.length?`<label class="ck"><input type="checkbox" id="call" ${docs.length&&cur.doc_ids.length===docs.length?"checked":""}><b>Select all</b></label>`+docs.map(d=>`<label class="ck"><input type="checkbox" data-cd="${d.id}" ${cur.doc_ids.includes(d.id)?"checked":""}>${esc(d.title)} <span class="muted">${monthText(d.month)}${d.page_count?" · "+d.page_count+" pages":""}</span></label>`).join(""):'<p class="muted">No documents are available. A Trainer can upload and publish them in the Documents tab.</p>'}</details></div>
+ <div class="thread" id="thread" style="min-height:0">${cur.messages.length?cur.messages.map(msgHTML).join(""):`<div class="card"><p><b>How it works</b></p><p class="muted">1. Choose one or more training documents above. 2. Ask a piping engineering question. 3. The answer explains the concept using only those documents, and lists the document, page and section for every point. If the documents do not cover the question, the assistant says so instead of guessing.</p></div>`}</div>
+ <div class="askbar"><textarea id="aq" rows="2" placeholder="Ask a piping engineering question about the selected document(s)… (Enter to send, Shift+Enter for a new line)"></textarea><button id="asend">Ask</button></div></div></div>`;
+ const th=$("#thread");th.scrollTop=th.scrollHeight;window.ppDocsOpen=false;
+ $("#ctog").onclick=()=>$("#cside").classList.toggle("open");
+ $("#cnew").onclick=()=>{const c=newChat(cur.doc_ids.slice());window.ppChatId=c.id;go()};
+ bar(x=>x.onclick=e=>{if(e.target.tagName==="BUTTON")return;window.ppChatId=Number(x.dataset.ci);go()},"data-ci");
+ bar(b=>b.onclick=()=>{const c=localData.chats.find(x=>x.id===Number(b.dataset.cren));const t=prompt("Chat name",c.title);if(t&&t.trim()){c.title=t.trim().slice(0,80);save();go()}},"data-cren");
+ bar(b=>b.onclick=()=>{if(!confirm("Delete this chat?"))return;localData.chats=localData.chats.filter(x=>x.id!==Number(b.dataset.cdel));save();window.ppChatId=null;go()},"data-cdel");
+ const setDocs=ids=>{cur.doc_ids=ids;save();window.ppDocsOpen=true;go()};
+ bar(c=>c.onchange=()=>{const id=Number(c.dataset.cd);setDocs(c.checked?[...new Set([...cur.doc_ids,id])]:cur.doc_ids.filter(x=>x!==id))},"data-cd");
+ const all=$("#call");if(all)all.onchange=()=>setDocs(all.checked?docs.map(d=>d.id):[]);
+ const ask=async()=>{const q=$("#aq").value.trim();if(!q)return;if(!cur.doc_ids.length){alert("Select at least one training document for this chat first.");return}
+  const btn=$("#asend");btn.disabled=true;$("#aq").disabled=true;th.insertAdjacentHTML("beforeend",`<div class="bub">${esc(q)}</div><div class="card muted" id="awork">Starting…</div>`);th.scrollTop=th.scrollHeight;
+  try{const ans=await assistantAnswer(q,cur.doc_ids,cur.messages,p=>{const w=$("#awork");if(w)w.textContent=p});
+   ans.sources.forEach(s=>{s.text=String(s.text||"").slice(0,900)});cur.messages.push({role:"user",content:q,ts:new Date().toISOString()},ans);cur.messages=cur.messages.slice(-60);
+   if(cur.title==="New chat")cur.title=q.slice(0,60);cur.updated=Date.now();localData.chats=[cur,...localData.chats.filter(x=>x!==cur)];save();logLocal("Asked the AI Assistant",q.slice(0,80));go()}
+  catch(e){const w=$("#awork");if(w){w.className="card warn";w.textContent=e.message}btn.disabled=false;$("#aq").disabled=false;$("#aq").value=q}};
+ $("#asend").onclick=ask;$("#aq").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}};$("#aq").focus()},
+async Roadmap(){if(me.role=="trainer")return planView();const R=await api("roadmap"),targetMonth=window.ppPlanTargetMonth;window.ppPlanTargetMonth=null;const pct=Number(R.progress_percent)||0;const completed=Number(R.completed_topics)||0,total=Number(R.total_topics)||0;const statusClass=s=>s==="Completed"?"completed":s==="Locked"?"locked":"in-progress";$("#main").innerHTML=`<h2>Six-month roadmap</h2><p class="muted">Topics unlock after you pass a quiz and submit a summary for that month’s documents. Assignments unlock when your trainer approves them.</p><div class="roadmap-progress"><b>${completed} of ${total} topics completed — ${pct}%</b><progress max="100" value="${pct}" aria-label="Overall six-month roadmap progress ${pct}%"></progress></div>`+R.months.map((m,index)=>`<div class="card ${targetMonth!==null&&Number(m.month)===targetMonth?"plan-highlight":""}" id="roadmap-month-${m.month}"><h3>${esc(m.name)} <span class="muted">from ${esc(m.start)}, ${m.items.filter(i=>i.done).length} of ${m.items.length} done</span></h3>`+m.items.map(i=>`<div class="roadmap-topic"><label class="ck"><input type="checkbox" data-k="${i.key}" ${i.done?"checked":""} ${i.locked?"disabled":""}>${esc(i.title)}${i.deadline&&i.deadline.due?` <span class="${i.deadline.state}">Deadline ${esc(i.deadline.due)}: ${esc(i.deadline.label)}</span>`:""}${i.status==="Locked"&&i.reason?` <span class="muted">${esc(i.reason)}</span>`:""}</label><span class="roadmap-status ${statusClass(i.status)}">${i.status==="Locked"?"Locked — pass quiz &amp; submit summary":esc(i.status||"In Progress")}</span><button class="alt roadmap-doc-link" data-month-docs="${m.month}">View Month Docs</button></div>`).join("")+"</div>").join("");
+ bar(c=>c.onchange=async()=>{try{await post("progress",{key:c.dataset.k,done:c.checked})}catch(e){alert(e.message)}go()},"data-k");bar(b=>b.onclick=()=>openPlanTarget("documents",Number(b.dataset.monthDocs)),"data-month-docs");if(targetMonth!==null&&targetMonth>0)document.getElementById(`roadmap-month-${targetMonth}`)?.scrollIntoView({behavior:"smooth",block:"start"})},
+async Documents(){
+ const T=me.role=="trainer",[L,S]=await Promise.all([api("docs"),api("settings")]),U=T?(await api("users")).filter(u=>u.role=="trainee"):[];
+ const targetMonth=window.ppPlanTargetMonth;window.ppPlanTargetMonth=null;
+ const months=[...Array.from({length:6},(_,i)=>({value:String(i+1),label:`Month ${i+1}`})),{value:"0",label:"General"}];
+ const monthLabel=v=>Number(v)===0?"General":`Month ${v}`;
+ const monthOptions=(selected)=>months.map(m=>`<option value="${m.value}" ${String(selected??1)===m.value?"selected":""}>${m.label}</option>`).join("");
+ const filterOptions=`<option value="all">All months</option>${months.map(m=>`<option value="${m.value}">${m.label}</option>`).join("")}`;
+ let h="<h2>Training documents</h2>";
+ if(T)h+=`<div class="card"><h3>Upload a document</h3>
+  <label>Title <input id="dt" placeholder="Document title" maxlength="200"></label>
+  <label>Month <select id="dm">${monthOptions(1)}</select></label>
+  <label>Topic <input id="dp" placeholder="Optional topic"></label>
+  <label>File <input id="df" type="file" accept=".pdf,.docx,.doc,.txt,.md,.csv,.xlsx,.png,.jpg,.jpeg,.webp,.bmp,.tif"></label><br>
+  <button id="du">Upload</button><p class="muted">Scanned PDFs are read with the built-in OCR. New documents stay hidden until you publish them. Upload PDF for exact page numbers; Word files show approximate pages.</p><p class="warn" id="dm2"></p></div>
+  <div class="card"><label class="ck"><input type="checkbox" id="up" ${S.allow_trainee_uploads?"checked":""}>Allow trainees to upload their own study files</label></div>`;
+ else if(S.allow_trainee_uploads)h+=`<div class="card"><h3>Add your own study file</h3>
+  <label>Title <input id="dt" placeholder="Title"></label><label>Month <select id="dm">${monthOptions(1)}</select></label>
+  <label>File <input id="df" type="file" accept=".pdf,.docx,.doc,.txt,.md,.csv,.xlsx,.png,.jpg,.jpeg,.webp,.bmp,.tif"></label><br><button id="du">Upload study file</button>
+  <p class="muted">Only you can see it. Maximum 20 MB.</p><p class="warn" id="dm2"></p></div>`;
+ h+=`<div class="row doc-filters">${!T?`<label>Search documents <input id="doc-search" type="search" placeholder="Search by title or topic…" autocomplete="off"></label>`:""}<label>Filter by Month <select id="doc-month-filter">${filterOptions}</select></label></div>`;
+ h+=`<div id="doc-list">`+(L.length?L.map(d=>`<div class="card doc-item" data-doc-month="${Number(d.month)||0}" data-doc-title="${esc(d.title)}" data-doc-topic="${esc(d.topic||"")}">
+  <div class="row"><span><a href="#" onclick="downloadLocal('doc',${d.id});return false">${esc(d.title)}</a>
+   <span class="muted">${monthLabel(d.month)}${d.topic?` · ${esc(d.topic)}`:""}${d.ocr?" · read with OCR":""}${d.index_status==="indexing"?" · reading…":d.index_status==="partial"?" · partly read (start the AI server to read scanned pages)":d.index_status==="error"?" · could not be read":""}${T?(d.assign_all?" · all trainees":`, ${d.assigned.length} trainee(s)`):d.mine?" · your study file":""}</span>
+   <span class="page-badge" title="${esc(d.index_note||"")}">${Number(d.page_count)||0} pages indexed</span></span>
+   <span>${T?`<label><input type="checkbox" data-pub="${d.id}" ${d.published?"checked":""}>Published</label> <button class="alt" data-as="${d.id}">Assign</button> <button class="alt" data-edit-doc="${d.id}">Edit</button> <button class="alt" data-reindex="${d.id}">Re-index</button> `:""}${!T?`<button class="alt" data-ask-doc="${d.id}">Ask AI</button> <button class="alt" data-quiz-doc="${d.id}">Take Quiz</button> `:""}${T||d.mine?`<button class="alt" data-del="${d.id}">Delete</button>`:""}</span>
+  </div>
+  ${T?`<div class="row" id="as${d.id}" hidden><div><label><input type="radio" name="r${d.id}" value="all" ${d.assign_all?"checked":""}>All trainees</label> <label><input type="radio" name="r${d.id}" value="sel" ${d.assign_all?"":"checked"}>Selected trainees</label>
+   <div data-user-list hidden>${U.map(u=>`<label class="ck"><input type="checkbox" data-u="${u.id}" ${(d.assigned||[]).includes(u.id)?"checked":""}>${esc(u.full_name)}</label>`).join("")}</div>
+   <button data-sv="${d.id}">Save assignment</button></div></div>
+   <div class="card" id="de${d.id}" hidden><h4>Edit document details</h4>
+    <label>Title <input id="edit-doc-title-${d.id}" maxlength="200" value="${esc(d.title)}"></label>
+    <label>Month <select id="edit-doc-month-${d.id}">${monthOptions(d.month)}</select></label>
+    <label>Topic <input id="edit-doc-topic-${d.id}" maxlength="300" value="${esc(d.topic||"")}"></label>
+    <button data-save-doc="${d.id}">Save changes</button> <button class="alt" data-cancel-doc="${d.id}">Cancel</button><p class="warn" id="edit-doc-msg-${d.id}"></p>
+   </div>`:""}
+  </div>`).join(""):'<div class="card doc-empty" id="doc-empty"><h3>No training documents available yet</h3><p class="muted">Documents will appear here once your trainer assigns them to you or selects All trainees when publishing an assignment.</p><button class="alt" data-doc-empty-plan>Return to My plan</button></div>')+`</div>`;
+ $("#main").innerHTML=h;
+ const du=$("#du");if(du)du.onclick=async()=>{const f=new FormData();f.append("title",$("#dt").value);f.append("month",$("#dm").value);if(T)f.append("topic",$("#dp").value);if($("#df").files[0])f.append("file",$("#df").files[0]);$("#dm2").textContent="Reading document…";du.disabled=true;try{await form(T?"docs":"my/docs",f);go()}catch(e){$("#dm2").textContent=e.message;du.disabled=false}};
+ const filter=$("#doc-month-filter"),search=$("#doc-search");
+ const applyDocFilters=()=>{
+  const term=(search?.value||"").trim().toLocaleLowerCase();let visible=0;
+  document.querySelectorAll(".doc-item").forEach(item=>{
+   const monthMatch=!filter||filter.value==="all"||item.dataset.docMonth===filter.value;
+   const textMatch=!term||`${item.dataset.docTitle||""} ${item.dataset.docTopic||""}`.toLocaleLowerCase().includes(term);
+   item.hidden=!(monthMatch&&textMatch);if(!item.hidden)visible++;
+  });
+  let empty=$("#doc-empty");
+  if(!empty&&visible===0){$("#doc-list").insertAdjacentHTML("beforeend",'<div class="card doc-empty" id="doc-empty"></div>');empty=$("#doc-empty")}
+  if(empty){
+   if(visible===0){
+    const hasFilters=!!((filter&&filter.value!=="all")||term);
+    const hasAnyDocs=document.querySelectorAll(".doc-item").length>0;
+    empty.innerHTML=hasAnyDocs&&hasFilters?`<h3>No matching documents</h3><p class="muted">No assigned documents match the selected month or search keyword. Reset the filters to see all available documents.</p><button class="alt" data-doc-reset>Reset filters</button>`:`<h3>No training documents available yet</h3><p class="muted">Documents will appear here once your trainer assigns them to you or selects All trainees when publishing an assignment.</p><button class="alt" data-doc-empty-plan>Return to My plan</button>`;
+    empty.hidden=false;
+   }else empty.hidden=true;
+  }
+ };
+ if(filter){if(targetMonth!==null)filter.value=String(targetMonth);filter.onchange=applyDocFilters}
+ if(search)search.oninput=e=>{applyDocFilters()};
+ applyDocFilters();
+ bar(b=>b.onclick=()=>{tab="My plan";go()},"data-doc-empty-plan");
+ bar(b=>b.onclick=()=>{if(filter)filter.value="all";if(search)search.value="";applyDocFilters();search?.focus()},"data-doc-reset");
+ bar(b=>b.onclick=()=>{window.ppAssistantDocId=Number(b.dataset.askDoc);tab="Assistant";go()},"data-ask-doc");
+ bar(b=>b.onclick=()=>{window.ppQuizDocId=Number(b.dataset.quizDoc);tab="Quizzes";go()},"data-quiz-doc");
+ if(T){
+  $("#up").onchange=()=>put("settings",{allow_trainee_uploads:$("#up").checked});
+  bar(c=>c.onchange=()=>patch("docs/"+c.dataset.pub,{published:c.checked}),"data-pub");
+  bar(b=>b.onclick=()=>{const panel=$("#as"+b.dataset.as);panel.hidden=!panel.hidden},"data-as");
+  document.querySelectorAll('[id^="as"]').forEach(panel=>{
+   if(!/^as\d+$/.test(panel.id))return;
+   const sync=()=>{const selected=panel.querySelector('input[type="radio"]:checked'),all=selected&&selected.value=="all",list=panel.querySelector("[data-user-list]");if(list){list.hidden=!!all;list.querySelectorAll("input").forEach(x=>x.disabled=!!all)}};
+   panel.querySelectorAll('input[type="radio"]').forEach(r=>r.onchange=sync);sync();
+  });
+  bar(b=>b.onclick=async()=>{const e=$("#as"+b.dataset.sv);await patch("docs/"+b.dataset.sv,{assign_all:e.querySelector('input[type="radio"]:checked').value=="all",user_ids:[...e.querySelectorAll("[data-u]:checked")].map(c=>+c.dataset.u)});go()},"data-sv");
+  bar(b=>b.onclick=()=>{const panel=$("#de"+b.dataset.editDoc);panel.hidden=!panel.hidden},"data-edit-doc");
+  bar(b=>b.onclick=async()=>{const id=b.dataset.saveDoc,msg=$("#edit-doc-msg-"+id);b.disabled=true;try{await patch("documents/"+id+"/edit",{title:$("#edit-doc-title-"+id).value,month:$("#edit-doc-month-"+id).value,topic:$("#edit-doc-topic-"+id).value});go()}catch(e){msg.textContent=e.message;b.disabled=false}},"data-save-doc");
+  bar(b=>b.onclick=()=>{$("#de"+b.dataset.cancelDoc).hidden=true},"data-cancel-doc");
+  bar(b=>b.onclick=async()=>{const d=localData.docs.find(x=>x.id===Number(b.dataset.reindex));b.disabled=true;b.textContent="Reading…";await dropIndex(d.id);try{await ensureIndex(d,t=>b.textContent=t.length>46?t.slice(0,44)+"…":t)}catch(e){alert(e.message)}go()},"data-reindex");
+ }
+ bar(b=>b.onclick=async()=>{if(confirm("Delete this document and its search index?")){await api("docs/"+b.dataset.del,{method:"DELETE"});go()}},"data-del")},
+async Quizzes(){
+ const [D,G,A]=await Promise.all([api("docs"),api("gaps"),api("assess")]);
+ const preselectId=Number(window.ppQuizDocId)||null;window.ppQuizDocId=null;
+ const monthName=m=>Number(m)===0?"General":`Month ${Number(m)}`;
+ const weak=G.filter(x=>x.weak);
+ const groups=[0,1,2,3,4,5,6].map(m=>({m,docs:D.filter(d=>Number(d.month)===m)})).filter(x=>x.docs.length);
+ let selected=new Set(preselectId&&D.some(d=>Number(d.id)===preselectId)?[preselectId]:[]), activeQuiz=null, answers=[], qIndex=0, submitted=false, graded={}, liveScore=0;
+
+ const sourceTitle=()=>D.filter(d=>selected.has(Number(d.id))).map(d=>d.title);
+ const modal=document.createElement('div');modal.className='nb-modal';modal.hidden=true;
+ modal.innerHTML=`<div class="nb-modal-card"><div class="row"><h2>New Notebook Quiz</h2><button class="alt" id="nb-close">Close</button></div><p class="muted">Questions are generated only from the selected source documents, every answer key is checked against the cited pages, and you get explanations with page references.</p><h3>Number of questions</h3><div id="nb-count">${[[5,'Fewer (5)'],[10,'Standard (10)'],[20,'More (20)']].map((x,i)=>`<button class="nb-pill ${i===1?'active':''}" data-count="${x[0]}">${x[1]}</button>`).join('')}</div><h3>Level of difficulty</h3><div id="nb-diff">${['easy','medium','hard','mixed'].map((x,i)=>`<button class="nb-pill ${i===1?'active':''}" data-diff="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><h3>Question types</h3><div id="nb-types">${[['multiple_choice','Multiple choice'],['true_false','True / False'],['short_answer','Short answer'],['multiple_select','Multiple select'],['fill_blank','Fill in the blank'],['mixed','Mixed types']].map((x,i)=>`<button class="nb-pill ${i<2?'active':''}" data-type="${x[0]}">${x[1]}</button>`).join('')}</div><h3>What should the topic be?</h3><input id="nb-topic" style="width:100%" placeholder="Leave empty for the entire document, or type a topic / section, e.g. pump suction piping"><p class="muted">Suggested topics</p><div id="nb-suggest">${[...new Set([...weak.map(x=>x.topic),...D.map(x=>x.topic).filter(Boolean)])].slice(0,12).map(t=>`<button class="nb-chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="muted">Topics appear as documents and results become available.</span>'}</div><p><span class="nb-pass">Pass: 70%</span></p><button id="nb-generate" style="background:var(--masel-green)">Generate now</button> <span class="muted" id="nb-status"></span></div>`;
+ document.body.appendChild(modal);
+ const renderSources=()=>{const n=selected.size;$('#nb-source-list').innerHTML=groups.map(g=>`<div class="nb-source-group"><b>${monthName(g.m)}</b>${g.docs.map(d=>`<label class="nb-doc-row"><input type="checkbox" data-source="${d.id}" ${selected.has(Number(d.id))?'checked':''}><span class="nb-doc-title">${esc(d.title)}</span><span class="nb-page-tag">${Number(d.page_count)||0} pages</span><span class="nb-month-tag">${monthName(d.month)}</span></label>`).join('')}</div>`).join('')||'<p class="muted">No assigned documents are available.</p>';
+ $('#nb-source-count').textContent=`${n} source${n===1?'':'s'}`;$('#nb-select-all').checked=D.length>0&&selected.size===D.length;$('#nb-select-all').indeterminate=selected.size>0&&selected.size<D.length;
+ };
+ const renderCenter=()=>{$('#nb-active-sources').innerHTML=selected.size?D.filter(d=>selected.has(Number(d.id))).map(d=>`<div class="nb-history"><b>${esc(d.title)}</b><div class="muted">${monthName(d.month)} · ${Number(d.page_count)||0} indexed pages</div></div>`).join(''):'<p class="muted">Select one or more sources to begin.</p>';
+ $('#nb-practice-topics').innerHTML=[...new Set([...D.map(d=>d.topic).filter(Boolean),...weak.map(g=>g.topic)])].slice(0,12).map(t=>`<button class="nb-topic-card" data-practice="${esc(t)}">${esc(t)}</button>`).join('')||'<p class="muted">Suggested topics will appear when sources are available.</p>'; 
+ $('#nb-history-list').innerHTML=A.length?A.map(a=>`<div class="nb-history"><b>${esc(a.title)}</b><p class="muted">${a.n} questions · Best score: ${a.best==null?'Not attempted':a.best+'%'}</p><span class="nb-badge ${a.best!=null&&a.best>=70?'pass':''}">${a.best==null?'Not attempted':a.best>=70?'Passed':'Needs Retry'}</span> <button class="nb-chip" data-retake="${a.id}">Retake</button> <button class="nb-chip" data-review="${a.id}">Review Answers</button></div>`).join(''):'<p class="muted">Your assessments will appear here.</p>';
+ enrichTopics();
+ };
+ async function enrichTopics(){const hs=[];for(const id of selected){const d=localData.docs.find(x=>x.id===id);if(!d)continue;const ix=await getDocIndex(d).catch(()=>null);if(ix)ix.chunks.forEach(c=>{if(c.heading&&c.heading.length<70&&!hs.includes(c.heading))hs.push(c.heading)})}
+  if(!hs.length)return;const chips=hs.slice(0,14).map(t=>`<button class="nb-chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('');const s=$('#nb-suggest');if(s)s.innerHTML=chips;const p=$('#nb-practice-topics');if(p)p.innerHTML=hs.slice(0,14).map(t=>`<button class="nb-topic-card" style="color:var(--ink);font-weight:500" data-practice="${esc(t)}">${esc(t)}</button>`).join('')}
+ $('#main').innerHTML=`<div class="row"><div><h2>Notebook Studio</h2><p class="muted">A focused workspace for source-based practice, explanations and assessment.</p></div><button id="nb-new">+ New Quiz</button></div><div class="nb-studio" id="nb-studio"><section class="nb-pane nb-sources-pane"><div class="row"><div class="nb-sources-content"><h3>Sources</h3><span class="nb-count" id="nb-source-count">0 sources</span></div><button class="alt" id="nb-sources-toggle" title="Collapse or expand Sources">⇔</button></div><div class="nb-sources-content"><label class="nb-source"><input type="checkbox" id="nb-select-all"> <b>Select all</b></label><div id="nb-source-list"></div></div></section><section class="nb-pane nb-center-pane"><h3>Study &amp; Explainer</h3><div class="nb-active-head"><b>Active source</b><div id="nb-active-sources"></div></div><h3>Suggested Topics</h3><div id="nb-practice-topics"></div><h3>AI Concept Explainer</h3><div class="nb-thread" id="nb-explainer"><p class="muted">Click Explain on a question to explore its source and reasoning here.</p></div></section><section class="nb-pane nb-pane-player"><div class="row"><h3>Studio Quiz</h3><div><button class="alt" id="nb-focus-toggle">Expand / Focus Mode</button> <span id="nb-counter" class="nb-badge">No active quiz</span></div></div><div id="nb-player"><p class="muted">Choose your sources, then select New Quiz to configure a practice session.</p></div></section></div><details class="nb-history-wrap"><summary><b>Assessment History &amp; Knowledge Gaps</b></summary><div class="nb-history-grid"><section class="nb-pane" style="max-height:none;min-height:0"><h3>Your assessments</h3><div id="nb-history-list"></div></section><section class="nb-pane" style="max-height:none;min-height:0"><h3>Knowledge gaps</h3><div id="nb-gaps-list">${weak.length?weak.map(g=>`<p>${esc(g.topic)} · ${g.percent}%</p>`).join(''):'<p class="muted">Knowledge gaps appear after assessments.</p>'}</div></section></div></details>`;
+ $('#main').appendChild(modal);renderSources();renderCenter();
+ const openSetup=()=>{if(!selected.size){$('#nb-status').textContent='Select at least one source first.';modal.hidden=false;return}modal.hidden=false};
+ $('#nb-new').onclick=openSetup;$('#nb-close').onclick=()=>modal.hidden=true;
+ $('#nb-sources-toggle').onclick=()=>$('#nb-studio').classList.toggle('sources-collapsed');
+ $('#nb-focus-toggle').onclick=()=>$('#nb-studio').classList.toggle('focus-right');
+ $('#nb-select-all').onchange=()=>{selected=new Set($('#nb-select-all').checked?D.map(d=>Number(d.id)):[]);renderSources();renderCenter()};
+ $('#nb-source-list').onchange=e=>{if(e.target.dataset.source){const id=Number(e.target.dataset.source);e.target.checked?selected.add(id):selected.delete(id);renderSources();renderCenter()}};
+ $('#nb-count').onclick=e=>{if(e.target.dataset.count){modal.dataset.count=e.target.dataset.count;$('#nb-count').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===e.target))}};modal.dataset.count='10';
+ $('#nb-diff').onclick=e=>{if(e.target.dataset.diff){modal.dataset.diff=e.target.dataset.diff;$('#nb-diff').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===e.target))}};modal.dataset.diff='medium';
+ $('#nb-types').onclick=e=>{if(e.target.dataset.type)e.target.classList.toggle('active')};
+ $('#nb-suggest').onclick=e=>{if(e.target.dataset.topic)$('#nb-topic').value=e.target.dataset.topic};
+ $('#nb-practice-topics').onclick=e=>{if(e.target.dataset.practice){$('#nb-topic').value=e.target.dataset.practice;openSetup()}};
+ const explain=async q=>{const box=$('#nb-explainer');if(!graded[qIndex]){box.innerHTML='<p class="muted">Submit your answer to this question first. Explain then shows why the correct answer is right, using the cited pages.</p>';return}
+  const a=answers[qIndex];const chosen=Array.isArray(a)?a.map(i=>q.options[i]).join('; '):typeof a==='number'?q.options[a]:a;if(box.querySelector(':scope > p.muted'))box.innerHTML='';
+  box.insertAdjacentHTML('beforeend',`<div class="nb-chat-user"><b>${esc(q.prompt)}</b></div><div class="nb-chat-ai" id="nb-exp-wait">Reading the cited pages…</div>`);const w=$('#nb-exp-wait');box.scrollTop=box.scrollHeight;
+  try{const r=await post('quizzes/explain',{question:q.prompt,selected_answer:String(chosen??''),doc_id:q.src.doc_id,question_id:q.id});w.removeAttribute('id');w.innerHTML=`<b>Source-grounded explanation</b><ul>${(r.bullet_points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><small class="muted">${(r.sources||[]).map(x=>`${esc(x.doc_title)} · ${esc(x.heading)} · ${esc(x.page)}`).join(' | ')}</small>`}
+  catch(e){w.removeAttribute('id');w.textContent=e.message}box.scrollTop=box.scrollHeight};
+ const player=()=>{const q=activeQuiz.questions[qIndex];if(!q)return;$('#nb-counter').textContent=`${qIndex+1} / ${activeQuiz.questions.length}`;const multi=q.kind==='multi',fill=q.kind==='fill',open=q.kind==='open';const chosen=answers[qIndex],result=graded[qIndex];
+ const correctSet=result?(Array.isArray(result.correct)?result.correct:[result.correct]):[];
+ const isEmpty=a=>a==null||a===''||(Array.isArray(a)&&!a.length);
+ $('#nb-player').innerHTML=`${activeQuiz.note?`<p class="warn" style="padding:6px 10px">${esc(activeQuiz.note)}</p>`:''}<div style="display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px" aria-label="Question navigator">${activeQuiz.questions.map((_,i)=>`<button class="nb-chip ${i===qIndex?'active':''}" style="padding:4px 9px;margin:1px" data-goto="${i}" title="${graded[i]?(graded[i].ok?'Correct':'Incorrect'):isEmpty(answers[i])?'Unanswered':'Answered, not yet checked'}">${i+1}${graded[i]?(graded[i].ok?' ✓':' ✗'):isEmpty(answers[i])?' ○':' •'}</button>`).join('')}</div><p class="muted" style="font-size:.8rem">○ unanswered · • answered · ✓/✗ checked</p><p class="muted">${esc(q.doc_title||q.src.title||'Source document')} · ${esc(q.page||q.src.loc||'')}</p><p class="nb-player-question"><b>${qIndex+1}. ${esc(q.prompt)}</b></p><p class="muted">${multi?'Select all that apply':fill?'Enter the missing term':open?'Write a short answer':'Select one'}</p>${open?`<textarea id="nb-answer" rows="5" style="width:100%" placeholder="Write your answer in your own words" ${result?'disabled':''}>${esc(chosen||'')}</textarea>`:fill?`<input id="nb-answer" style="width:100%" placeholder="Your answer" value="${esc(chosen||'')}" ${result?'disabled':''}>`:q.options.map((o,i)=>{const isCorrect=result&&(multi?correctSet.includes(i):i===result.correct);const isWrong=result&&(multi?(chosen||[]).includes(i)&&!correctSet.includes(i):chosen===i&&!isCorrect);const rationale=result?(result.option_rationales||[])[i]:'';return `<label class="nb-option ${isCorrect?'correct':''} ${isWrong?'incorrect':''}"><input type="${multi?'checkbox':'radio'}" name="nb-opt" value="${i}" ${(multi?(chosen||[]).includes(i):chosen===i)?'checked':''} ${result?'disabled':''}><span>${esc(o)}${result?`<span class="nb-rationale">${esc(rationale|| (isCorrect?'Correct answer.':'Not supported by this question.'))}</span>`:''}</span></label>`}).join('')}<details><summary>Hint</summary><p>${esc(q.hint||'Review the cited section carefully.')}</p></details>${result?`<p class="${result.ok?'ok':'warn'}"><b>${result.ok?'Correct':'Not quite'}.</b> ${esc(result.feedback||result.explanation||'')}</p>${fill?`<p class="nb-rationale">Correct answer: ${esc(result.correct)}. ${(result.option_rationales||[]).map(esc).join(' ')}</p>`:''}`:''}<div class="nb-actionbar"><span><button class="alt" id="nb-explain">Explain</button> <button class="alt" data-fl="${activeQuiz.id}_${q.id}">Report question</button></span><span><button class="alt" id="nb-prev" ${qIndex===0?'disabled':''}>Previous</button> <button id="nb-submit" class="nb-primary" ${result||isEmpty(chosen)?'disabled':''}>Submit</button> <button id="nb-next">${qIndex===activeQuiz.questions.length-1?'Finish Quiz':'Next'}</button></span></div><p class="nb-live-score">Live score: ${liveScore} / ${Object.keys(graded).length} graded</p><p class="muted">Source: ${esc(q.doc_title||q.src.title||'')} · ${esc(q.page||q.src.loc||'')}</p>`;
+ const capture=()=>{if(open||fill)answers[qIndex]=$('#nb-answer').value;else if(multi)answers[qIndex]=[...document.querySelectorAll('input[name="nb-opt"]:checked')].map(x=>Number(x.value));else {const x=document.querySelector('input[name="nb-opt"]:checked');answers[qIndex]=x?Number(x.value):null}};
+ const syncAnswer=()=>{capture();const a=answers[qIndex];$('#nb-submit').disabled=!!result||a===null||a===undefined||a===''||(Array.isArray(a)&&!a.length)};
+ if(open||fill)$('#nb-answer').addEventListener('input',syncAnswer);else document.querySelectorAll('input[name="nb-opt"]').forEach(x=>x.addEventListener('change',syncAnswer));
+ $('#nb-explain').onclick=async()=>{capture();try{await explain(q)}catch(e){$('#nb-explainer').textContent=e.message}};
+ $('#nb-prev').onclick=()=>{capture();qIndex--;player()};
+ bar(b=>b.onclick=()=>{capture();qIndex=Number(b.dataset.goto);player()},"data-goto");flagBtn();
+ $('#nb-submit').onclick=async()=>{capture();const a=answers[qIndex];if(a===null||a===undefined||a===''||(Array.isArray(a)&&!a.length)){alert('Select or enter an answer first.');return}const b=$('#nb-submit');b.disabled=true;b.textContent='Grading…';try{const r=await post('assess/'+activeQuiz.id+'/grade',{question_id:q.id,answer:a});graded[qIndex]=r;if(r.ok)liveScore+=r.score!==undefined?r.score:1;player()}catch(e){alert(e.message);b.disabled=false;b.textContent='Submit'}};
+ $('#nb-next').onclick=async()=>{capture();if(qIndex<activeQuiz.questions.length-1){qIndex++;player();return}
+  const un=answers.map((a,i)=>isEmpty(a)?i+1:0).filter(Boolean);if(un.length&&!confirm(`Unanswered question(s): ${un.join(', ')}. They will be marked incorrect. Submit the quiz now?`))return;
+  const nb=$('#nb-next');nb.disabled=true;nb.textContent='Grading…';
+  try{const result=await post('assess/'+activeQuiz.id+'/submit',{answers});const pct=Math.round(result.score/result.total*100);$('#nb-counter').textContent='Completed';
+   $('#nb-player').innerHTML=`<h3>Result: ${result.score} / ${result.total}</h3><p><span class="nb-badge ${pct>=70?'pass':''}">${pct>=70?'Passed':'Needs Retry'} · ${pct}%</span> <span class="muted">${result.score} correct · ${result.total-result.score} incorrect${un.length?' (including '+un.length+' unanswered)':''}</span></p>`+result.detail.map((d,i)=>`<div class="nb-history"><b>${i+1}. ${esc(d.prompt)}</b><p>${d.ok?'<span class="ok">Correct</span>':'<b class="late">Incorrect</b>'} · <span class="muted">Your answer:</span> ${esc(d.your||'')}</p>${d.ok?'':`<p><b>Correct answer:</b> ${esc(d.correct_text||'')}</p>`}${(d.option_rationales||[]).map((r,j)=>r?`<p class="nb-rationale">${esc(d.options[j]||'')}: ${esc(r)}</p>`:'').join('')}<p class="muted">${esc(d.explanation||'')}</p>${d.source?`<p class="muted"><b>Source:</b> ${esc(d.source)}</p>`:''}</div>`).join('')+`<button id="nb-back">Back to Studio</button>`;$('#nb-back').onclick=()=>go()}catch(e){alert(e.message);nb.disabled=false;nb.textContent='Finish Quiz'}};
+ };
+ const startQuiz=async()=>{if(!selected.size){$('#nb-status').textContent='Select at least one source first.';return}
+  const types=[...$('#nb-types').querySelectorAll('.nb-pill.active')].map(b=>b.dataset.type);if(!types.length){$('#nb-status').textContent='Choose at least one question type.';return}
+  const g=$('#nb-generate');g.disabled=true;$('#nb-status').textContent='Starting…';window.pmProgress=t=>{const s=$('#nb-status');if(s)s.textContent=t};
+  try{const quiz=await post('quizzes/generate',{doc_ids:[...selected],count:Number(modal.dataset.count||10),difficulty:modal.dataset.diff||'medium',types,topic:$('#nb-topic').value.trim()});
+   modal.hidden=true;$('#nb-status').textContent='';activeQuiz=quiz;answers=Array(quiz.questions.length).fill(null);qIndex=0;graded={};liveScore=0;
+   A.unshift({id:quiz.id,title:quiz.title,n:quiz.questions.length,best:null});renderCenter();player()}
+  catch(e){$('#nb-status').textContent=e.message}finally{g.disabled=false;window.pmProgress=null}};
+ $('#nb-generate').onclick=startQuiz;
+ $('#nb-history-list').onclick=async e=>{const id=e.target.dataset.retake||e.target.dataset.review;if(!id)return;try{if(e.target.dataset.review){const H=await api('assess/'+id+'/history');$('#nb-player').innerHTML=H.length?H.map((h,i)=>`<div class="nb-history"><b>Attempt ${i+1} · ${h.percent}% · ${esc(h.ts)}</b>${h.detail.map(d=>`<p>${esc(d.prompt)}</p><p class="muted">Your answer: ${esc(Array.isArray(d.your)?d.your.join(', '):d.your_answer??d.your??'')}</p><p>${d.ok?'Correct':'Needs review'}</p><p>${esc(d.explanation||d.feedback||'')}</p>`).join('')}</div>`).join(''):'<p class="muted">No submitted attempts to review yet.</p>';return}activeQuiz=await api('assess/'+id);answers=Array(activeQuiz.questions.length).fill(null);qIndex=0;graded={};liveScore=0;player()}catch(err){alert(err.message)}};
+ if(preselectId){modal.hidden=false;$('#nb-status').textContent='Your selected document is ready. Configure your quiz.'}
+},
+async Summaries(){
+ const T=me.role=="trainer",S=await api("summaries");let h="<h2>Summaries</h2>";
+ if(!T){
+  const D=await api("docs"),refs=D.filter(d=>!d.mine);
+  h+=`<div class="card"><h3>Submit a summary</h3>
+   <label for="sf"><b>Summary file</b></label><input id="sf" type="file" accept=".pdf,.docx,.doc,.txt" required>
+   <label for="sd"><b>Reference document for optional AI self-check</b></label>
+   <select id="sd"><option value="">Choose a trainer-published document (optional)</option>${refs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("")}</select>
+   <button class="alt" id="sc">AI Self-Check</button>
+   <div id="sc-result" class="card" hidden></div>
+   <label for="st-comment"><b>Comment for Trainer</b></label><input id="st-comment" type="text" maxlength="2000" placeholder="Optional note for your trainer" style="width:100%">
+   <button id="ss">Submit Summary</button><p class="warn" id="sm"></p>
+   <p class="muted">The self-check is private and does not submit your file. When you submit with a reference document selected, the AI evaluation (score out of 10, covered and missing points, inaccuracies and recommendations with page references) is attached for you and your trainer. Your trainer still reviews and scores the summary.</p></div>`;
+ }
+ h+=S.map(s=>`<div class="card"><p><b>${esc(s.title)}</b> ${T?`by ${esc(s.full_name||s.username)}`:""} <span class="muted">${esc(s.ts)}</span></p>
+  ${s.file_name?`<p><a href="#" onclick="downloadLocal('summary',${s.id});return false">Download summary: ${esc(s.file_name)}</a></p>`:(s.legacy_text?`<details><summary>Previously submitted text summary</summary><p>${esc(s.legacy_text)}</p></details>`:`<p class="muted">No summary file attached.</p>`)}
+  <p class="muted">Reference document: ${esc(s.reference_document)}</p>
+  ${s.trainee_comment?`<p><b>Comment for Trainer:</b> ${esc(s.trainee_comment)}</p>`:""}
+  ${s.ai_evaluation?`<details><summary><b>AI evaluation: ${esc(s.ai_evaluation.score)} / 10</b> <span class="muted">against ${esc(s.ai_evaluation.reference_document)}</span></summary><div class="card">${summaryEvalHTML(s.ai_evaluation)}</div></details>`:""}
+  ${s.reviewed?`<p><b>trainer review:</b> ${s.score==null?"Reviewed":esc(s.score)+"/100"}${s.review_comment?" — "+esc(s.review_comment):""} <span class="muted">by ${esc(s.reviewed_by||"trainer")}</span></p>`:`<p class="muted">Pending trainer review.</p>`}
+  ${T?`<button class="alt" data-sr="${s.id}">Review</button>`:""}</div>`).join("")||'<p class="muted">No summaries yet.</p>';
+ $("#main").innerHTML=h;
+ if(!T){
+  const readSummary=async f=>{const ex=await pmExtract(f,f.name);return ex.pages.map(p=>p.text).join("\n\n").replace(/^## /gm,"").trim()};
+  const runEval=async(f,doc,out)=>{const key=f.name+"|"+f.size+"|"+f.lastModified+"|"+doc;if(window.ppLastEval&&window.ppLastEval.key===key)return window.ppLastEval.ev;
+   out("Reading your summary…");const text=await readSummary(f);if(!text.split(/\s+/).filter(Boolean).length)throw new Error("No readable text was found in the summary file.");
+   const ev=await evaluateSummary(Number(doc),text,out);window.ppLastEval={key,ev};return ev};
+  $("#sc").onclick=async()=>{const f=$("#sf").files[0],doc=$("#sd").value,box=$("#sc-result"),b=$("#sc");$("#sm").textContent="";
+   if(!f){$("#sm").textContent="Choose your summary file first.";return}if(!doc){$("#sm").textContent="Select the reference document to compare against.";return}
+   b.disabled=true;box.hidden=false;box.innerHTML='<p class="muted">Starting…</p>';
+   try{const ev=await runEval(f,doc,t=>box.innerHTML=`<p class="muted">${esc(t)}</p>`);box.innerHTML=summaryEvalHTML(ev)}catch(e){box.innerHTML=`<p class="warn">${esc(e.message)}</p>`}b.disabled=false};
+  $("#ss").onclick=async()=>{
+   const f=$("#sf").files[0],doc=$("#sd").value,btn=$("#ss"),fd=new FormData();
+   if(!f){$("#sm").textContent="Choose your summary file first.";return}
+   fd.append("file",f);if(doc)fd.append("doc_id",doc);fd.append("comment",$("#st-comment").value);
+   btn.disabled=true;btn.textContent="Submitting...";$("#sm").textContent="";
+   try{const rec=await form("summaries",fd);
+    if(doc){$("#sm").textContent="Summary submitted. Running the AI evaluation…";try{const ev=await runEval(f,doc,t=>$("#sm").textContent="Summary submitted. "+t);const x=localData.summaries.find(s=>s.id===rec.id);if(x){x.ai_evaluation=ev;persistLocal();logLocal("AI summary evaluation",`${f.name}: ${ev.score}/10`)}}catch(e){alert("Your summary was submitted to the trainer, but the AI evaluation could not run: "+e.message)}}
+    await go()}
+   catch(e){$("#sm").textContent=e.message;btn.disabled=false;btn.textContent="Submit Summary"}
+  };
+ }
+ wireReview();
+},
+async Assignments(){
+ const T=me.role=="trainer",A=await api("assignments"),S=await api("submissions"),months=["General",...Array.from({length:6},(_,i)=>`Month ${i+1}`)];
+ const monthOpts=selected=>months.map(m=>`<option value="${m}" ${m===(selected||"General")?"selected":""}>${m}</option>`).join("");
+ let h="<h2>Assignments</h2>";
+ if(T){
+  h+=`<div class="card"><h3>Create new assignment</h3>
+   <label>Title <input id="new-at" required maxlength="200" placeholder="Enter assignment title" style="width:min(100%,520px)"></label>
+   <label>Month <select id="new-am">${monthOpts("General")}</select></label>
+   <label>Due date <input type="date" id="new-ad"></label>
+   <label style="display:block">Instructions <textarea id="new-ai" rows="3" maxlength="4000" placeholder="Optional scope, reference or submission instructions"></textarea></label>
+   <label style="display:block">Supporting material <input type="file" id="new-af" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.dwg,.dxf,.zip,.txt,.md,.csv,.rtf"></label>
+   <button id="new-ac">Create assignment</button><p class="warn" id="new-amsg"></p></div>`;
+  h+=A.length?A.map(a=>`<div class="card">
+   <div class="row"><span><b>Assignment ${a.number}: ${esc(a.title)}</b><br><span class="muted">${esc(a.month)} · ${a.pending} submission(s) waiting for review${a.overdue?` · <span class="overdue">${a.overdue} trainee(s) overdue</span>`:""}</span></span>
+   <span><button class="alt" data-edit-toggle="${a.id}">Edit</button> <button class="alt" data-delete-assignment="${a.id}">Delete</button></span></div>
+   ${a.instructions?`<p>${esc(a.instructions)}</p>`:""}
+   ${a.has_attachment?`<p><a href="#" onclick="downloadLocal('assignment',${a.id});return false">Download supporting material: ${esc(a.attachment_name||"Attachment")}</a></p>`:'<p class="muted">No supporting material attached.</p>'}
+   <div class="row"><span><label>Due date <input type="date" id="due-${a.id}" value="${esc(a.due||"")}" aria-label="Due date for assignment ${a.number}"></label> <button class="alt" data-save-due="${a.id}">Save due date</button></span></div>
+   <div id="edit-${a.id}" hidden><hr><h4>Edit assignment</h4>
+    <label>Title <input id="edit-title-${a.id}" maxlength="200" value="${esc(a.title)}" style="width:min(100%,520px)"></label>
+    <label>Month <select id="edit-month-${a.id}">${monthOpts(a.month)}</select></label>
+    <label style="display:block">Instructions <textarea id="edit-instructions-${a.id}" rows="3" maxlength="4000">${esc(a.instructions||"")}</textarea></label>
+    <label style="display:block">Upload/replace supporting material <input type="file" id="edit-file-${a.id}" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.dwg,.dxf,.zip,.txt,.md,.csv,.rtf"></label>
+    <button data-save-edit="${a.id}">Save changes</button> <button class="alt" data-cancel-edit="${a.id}">Cancel</button>
+   </div></div>`).join(""):'<div class="card"><p class="muted">No assignments have been created yet.</p></div>';
+ }else{
+  h+=A.length?A.map(a=>{const l=a.latest,d=a.deadline;return `<div class="card" id="trainee-assignment-${a.id}"><h3>Assignment ${a.number}: ${esc(a.title)} <span class="muted">${esc(a.month)}</span></h3>
+   <p>${d.due?`Due ${esc(d.due)}: <span class="${d.state}">${esc(d.label)}</span>`:'<span class="muted">No due date set.</span>'}</p>
+   ${a.instructions?`<p><b>Instructions:</b> ${esc(a.instructions)}</p>`:""}
+   ${a.has_attachment?`<p><a href="#" onclick="downloadLocal('assignment',${a.id});return false">Download supporting material: ${esc(a.attachment_name||"Attachment")}</a></p>`:""}
+   <p>${!l?"Not submitted yet.":l.status=="approved"?`<span class="ok">Approved</span>, score ${l.score??"–"}. ${esc(l.comment)}`:l.status=="revise"?`<b class="warn">Needs revision.</b> ${esc(l.comment)}`:"Submitted, waiting for your trainer."}</p>
+   <input type="file" id="af${a.id}"><input id="an${a.id}" placeholder="Notes for your trainer (optional)"><button data-sub="${a.id}">${l?"Submit a new version":"Submit"}</button></div>`}).join(""):'<div class="card"><p class="muted">Your trainer has not created any assignments yet.</p></div>';
+ }
+ h+=`<div class="card"><h3>${T?"Submissions to review":"Your submissions"}</h3>${S.length?S.map(s=>`<div class="row"><span>${T?esc(s.full_name)+": ":""}Assignment ${s.assignment_number??s.assignment}, <a href="#" onclick="downloadLocal('submission',${s.id});return false">${esc(s.filename)}</a> <span class="muted">${esc(s.ts)}, ${esc(s.status)}${s.score!=null?", score "+s.score:""}${s.notes?". Notes: "+esc(s.notes):""}</span></span>${T?`<button class="alt" data-gr="${s.id}">Review</button>`:""}</div>`).join(""):'<p class="muted">Nothing yet.</p>'}</div>`;
+ $("#main").innerHTML=h;
+ if(!T&&window.ppOpenAssignmentId){const target=document.getElementById(`trainee-assignment-${window.ppOpenAssignmentId}`);target?.classList.add("plan-highlight");target?.scrollIntoView({behavior:"smooth",block:"center"});window.ppOpenAssignmentId=null}
+ if(T){
+  $("#new-ac").onclick=async()=>{const title=$("#new-at").value.trim();if(!title){$("#new-amsg").textContent="Assignment title is required.";return}const fd=new FormData();fd.append("title",title);fd.append("month",$("#new-am").value);fd.append("due_date",$("#new-ad").value);fd.append("instructions",$("#new-ai").value);const f=$("#new-af").files[0];if(f)fd.append("attachment",f);try{await form("assignments",fd);go()}catch(e){$("#new-amsg").textContent=e.message}};
+  bar(b=>b.onclick=()=>{const panel=$("#edit-"+b.dataset.editToggle);panel.hidden=!panel.hidden},"data-edit-toggle");
+  bar(b=>b.onclick=async()=>{const id=b.dataset.saveDue;try{await patch("assignments/"+id,{due_date:$("#due-"+id).value});go()}catch(e){alert(e.message)}},"data-save-due");
+  bar(b=>b.onclick=async()=>{const id=b.dataset.saveEdit,fd=new FormData();fd.append("title",$("#edit-title-"+id).value);fd.append("month",$("#edit-month-"+id).value);fd.append("instructions",$("#edit-instructions-"+id).value);const f=$("#edit-file-"+id).files[0];if(f)fd.append("attachment",f);try{await api("assignments/"+id,{method:"PATCH",body:fd});go()}catch(e){alert(e.message)}},"data-save-edit");
+  bar(b=>b.onclick=()=>{$("#edit-"+b.dataset.cancelEdit).hidden=true},"data-cancel-edit");
+  bar(b=>b.onclick=async()=>{const id=b.dataset.deleteAssignment;if(!confirm("Delete this assignment? This cannot be undone."))return;try{await api("assignments/"+id,{method:"DELETE"});go()}catch(e){alert(e.message)}},"data-delete-assignment");
+ }
+ bar(b=>b.onclick=async()=>{const id=b.dataset.sub,f=$("#af"+id).files[0];if(!f)return alert("Choose a file first");const fd=new FormData();fd.append("file",f);fd.append("notes",$("#an"+id).value);try{await form("assignments/"+id+"/submit",fd);go()}catch(e){alert(e.message)}},"data-sub");
+ bar(b=>b.onclick=async()=>{const ok=confirm("OK = approve this assignment. Cancel = ask for a revision.");const sc=prompt("Score out of 100 (optional)");if(sc===null)return;const c=prompt("Comment for the trainee")||"";try{await patch("submissions/"+b.dataset.gr,{status:ok?"approved":"revise",score:sc===""?null:+sc,comment:c});go()}catch(e){alert(e.message)}},"data-gr")},
+async Drawings(){const L=await api("drawings");$("#main").innerHTML=`<h2>Engineering drawing analyzer</h2><div class="card warn"><b>Drawing analysis is paused.</b><p class="muted">AI/vision and OCR operations are not included in this non-AI edition. Use Training Documents to store and access approved drawing files.</p></div><div class="card"><select id="dt"><option>P&amp;ID</option><option>PFD</option><option>Plot plan</option><option>GAD</option><option>Isometric</option></select><input id="df" type="file" accept=".png,.jpg,.jpeg,.pdf"> Vision page <input id="dv" type="number" min="1" value="1" aria-label="Page for the vision model"><button id="da" disabled title="AI/OCR analysis is paused">Analyze drawing (Paused)</button>
+<p class="muted">Reads every page of a PDF (digital text first, OCR for pages with little text), lists tags and line numbers with their pages, and gives a reading guide for the drawing type. The vision model, when running, looks at the one page you choose. Meanings shown for tags are typical ones: confirm them in the drawing legend.</p><p class="warn" id="dx"></p></div><div id="dr">${L.map(d=>`<details class="card"><summary><b>${esc(d.dtype)}</b> ${esc(d.filename)} <span class="muted">${esc(d.ts)}</span></summary>${drawing(d.analysis,d.id)}</details>`).join("")}</div>`;
+ $("#da").onclick=async()=>{const f=$("#df").files[0];if(!f){$("#dx").textContent="Choose a drawing file first";return}const fd=new FormData();fd.append("dtype",$("#dt").value);fd.append("vision_page",$("#dv").value||"1");fd.append("file",f);$("#dx").textContent="Analyzing every page…";try{const r=await form("drawings",fd);$("#dx").textContent="";$("#dr").insertAdjacentHTML("afterbegin",`<div class="card"><h3>${esc(r.type)}: ${esc(f.name)}</h3>${drawing(r,r.id)}</div>`);wireVision()}catch(e){$("#dx").textContent=e.message}};wireVision()},
+async Assessments(){const [R,A,G]=await Promise.all([api("results"),api("assess"),api("digest")]);
+ $("#main").innerHTML=`<h2>Assessments</h2><p class="muted">AI quizzes generated by trainees from the training documents, with scores and knowledge gaps. Every question cites the document page it was generated from.</p><p><button class="alt" id="export-report">Export Progress Report (CSV)</button></p><div class="card"><h3>Knowledge gaps by trainee</h3>${G.map(d=>`<p><b>${esc(d.name)}</b>: ${d.gaps.length?d.gaps.map(g=>`${esc(g.topic)} ${g.percent}%${g.weak?" (weak)":""}`).join("; "):"no assessments yet"}</p>`).join("")||'<p class="muted">No trainees.</p>'}</div>
+<div class="card"><h3>Scores</h3><table><tr><th>Trainee</th><th>Assessment</th><th>Type</th><th>Score</th><th>Date</th></tr>${R.map(r=>`<tr><td>${esc(r.username)}</td><td>${esc(r.title)}</td><td>${esc(r.kind)}</td><td>${r.score}/${r.total}</td><td>${esc(r.ts)}</td></tr>`).join("")}</table></div>
+<div class="card"><h3>Generated questions</h3>${A.length?A.map(a=>`<div class="row"><span>${esc(a.title)} <span class="muted">${esc(a.username)}, ${a.n} questions, ${esc(a.created)}</span></span><button class="alt" data-vq="${a.id}">View questions</button></div><div id="vq${a.id}"></div>`).join(""):'<p class="muted">Nothing generated yet.</p>'}</div>`;
+ const er=$("#export-report");if(er)er.onclick=exportLocalReport;
+ bar(b=>b.onclick=async()=>{const z=await api("assess/"+b.dataset.vq);$("#vq"+z.id).innerHTML=z.questions.map((q,i)=>`<div class="card src"><p><b>${i+1}. ${esc(q.prompt)}</b></p>${q.kind=="open"?`<p class="muted">Rubric: ${q.rubric.map(esc).join("; ")}</p><p>${esc(q.explanation)}</p>`:q.options.map((o,j)=>`<p>${j==q.answer?'<span class="ok">✓</span>':"○"} ${esc(o)}</p>`).join("")+`<p class="muted">${esc(q.explanation)}</p>`}<p class="muted">Source: ${cite(q.src)}</p></div>`).join("")},"data-vq")},
+async "Review queue"(){const [Q,D]=await Promise.all([api("queue"),api("digest")]),rc=await resetsCard();updateReviewQueueBadge(Number(Q.pending_total)||0);$("#main").innerHTML=`<h2>Review queue</h2><p class="muted">Manual review workspace for assignment submissions and trainee summaries. Each summary shows its AI evaluation against the reference document; you make the final review.</p><p><button class="alt" id="export-report">Export Progress Report (CSV)</button></p>
+<div class="card"><h3>Assignments waiting for review</h3><p>${Q.pending_assignments?`${Q.pending_assignments} submission(s) waiting. Open the Assignments tab.`:"None waiting."}</p></div>${rc}
+<div class="card"><h3>Reported quiz questions</h3>${Q.flags.length?Q.flags.map(f=>`<div class="row"><span><b>${esc(f.prompt)}</b><br><span class="muted">${esc(f.source)}. ${esc(f.username)} says: ${esc(f.note)}</span></span><span><button data-fa="disable" data-id="${f.id}">Remove question</button> <button class="alt" data-fa="dismiss" data-id="${f.id}">Looks fine</button></span></div>`).join(""):'<p class="muted">Nothing reported.</p>'}</div>
+<div class="card"><h3>Summaries sent for a person to review</h3>${Q.reviews.length?Q.reviews.map(s=>`<div class="row"><span><b>${esc(s.trainee_name)}</b> <span class="muted">${esc(s.submitted_at||"")}</span><br>${s.download_path?`<a href="#" onclick="downloadLocal('summary',${s.id});return false">Download summary: ${esc(s.file_name||"uploaded file")}</a>`:'<span class="muted">No uploaded file attached.</span>'}${s.trainee_comment?`<p><b>Comment for Trainer:</b> ${esc(s.trainee_comment)}</p>`:""}${s.ai_evaluation?`<details><summary><b>AI evaluation: ${esc(s.ai_evaluation.score)} / 10</b></summary><div class="card">${summaryEvalHTML(s.ai_evaluation)}</div></details>`:""}</span><button class="alt" data-sr="${s.id}">Review</button></div>`).join(""):'<p class="muted">None waiting.</p>'}</div>
+<div class="card"><h3>Trainee digest</h3><table><tr><th>Trainee</th><th>Roadmap</th><th>Quiz average</th><th>Weak topics</th><th>Overdue</th><th>Last active</th></tr>${D.map(d=>`<tr><td>${esc(d.name)}</td><td>${d.progress}%</td><td>${d.quiz_average==null?"none":d.quiz_average+"%"}</td><td>${esc(d.gaps.filter(g=>g.weak).map(g=>g.topic).join(", "))||"none"}</td><td>${d.overdue?'<span class="overdue">'+d.overdue+'</span>':"0"}</td><td>${esc(d.last_active||"never")}</td></tr>`).join("")}</table></div>`;
+ const er=$("#export-report");if(er)er.onclick=exportLocalReport;wireResets();bar(b=>b.onclick=async()=>{await patch("flags/"+b.dataset.id,{action:b.dataset.fa});go()},"data-fa");wireReview()},
+async Trainees(){const dev=me.role==="developer",[U,rc]=await Promise.all([api("users"),resetsCard()]),role=dev?"trainer":"trainee";
+ const createForm=`<div class="card"><h3>${dev?"Add Trainer":"Add Trainee"}</h3><p class="muted">Local account register only. This single-file edition does not create passwords or provide secure multi-user sign-in.</p><label>Full name <input id="new-user-name" maxlength="120" placeholder="Full name"></label><label>Username / ID <input id="new-user-id" maxlength="80" placeholder="username"></label><label>Department <input id="new-user-dept" value="Piping" maxlength="80"></label><button id="new-user-add">Add ${dev?"Trainer":"Trainee"}</button><span id="new-user-msg" class="muted"></span></div>`;
+ $("#main").innerHTML=`<h2>${dev?"Trainer Accounts":"Trainee Accounts"}</h2>${createForm}<div class="card">`+(U.filter(u=>u.role==role).map(u=>`<div class="row"><span>${esc(u.full_name)} <span class="muted">${esc(u.username)}, ${u.role==="trainer"?"Trainer":u.role==="developer"?"MASEL":"Trainee"}${u.active?"":", deactivated"}</span></span><span><button class="alt" data-act="${u.id}" data-on="${u.active?0:1}">${u.active?"Deactivate":"Activate"}</button></span></div>`).join("")||`<p class="muted">No ${dev?"trainer":"trainee"} accounts yet.</p>`)+"</div>";
+ $("#new-user-add").onclick=async()=>{const name=$("#new-user-name").value.trim(),username=$("#new-user-id").value.trim();if(!name||!username){$("#new-user-msg").textContent="Enter both full name and username.";return}if(localData.users.some(u=>u.username.toLowerCase()===username.toLowerCase())){$("#new-user-msg").textContent="That username already exists.";return}await api("users",{method:"POST",body:JSON.stringify({role,full_name:name,username,department:$("#new-user-dept").value.trim()})});go()};
+ bar(b=>b.onclick=async()=>{try{await patch("users/"+b.dataset.act,{active:b.dataset.on=="1"})}catch(e){alert(e.message)}go()},"data-act")},
+async Audit(){const A=await api("audit");$("#main").innerHTML=`<h2>Activity log</h2><div class="card"><table><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr>${A.map(a=>`<tr><td>${esc(a.ts)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</table></div>`},
+async System(){const s=await api("system");$("#main").innerHTML=`<h2>System health</h2><div class="card"><p>Version ${esc(s.version)}. Database ${s.database_mb} MB. ${s.documents} documents, ${s.trainers} trainers, ${s.trainees} trainees.</p><p>AI server (${esc((s.ai&&s.ai.reachable)?AI.serverURL():AI.serverURL()+" — not running")}): ${s.local_model?`<span class="ok">ready</span> · provider ${esc(s.ai.provider)} · model ${esc(s.model_name)}`:esc((s.ai&&s.ai.reason)||"not running")}. ${s.local_model?"":"Start it with Start PipingMentor AI.bat and set the model and key in ai_config.env."}</p><p>Image reading for scanned pages and drawings: ${s.vision_model?"available through the same model":"not available"}.</p><p><button class="alt" id="ai-url">Change AI server address</button> <button class="alt" id="ai-check">Check again</button></p>
+ <p class="muted">The MASEL role sees health and counts only. It cannot open documents, trainee records or answers.</p><button id="bk">Create backup</button> <span id="bm"></span></div>`;$("#bk").onclick=async()=>{try{$("#bm").textContent="Saved "+(await post("system/backup",{})).file}catch(e){$("#bm").textContent=e.message}};
+ $("#ai-check").onclick=()=>go();$("#ai-url").onclick=()=>{const u=prompt("AI server address (default http://localhost:8765)",AI.serverURL());if(u!==null){localData.settings.ai_server_url=u.trim();persistLocal();AI.status=null;go()}}}};
+VIEWS.Trainers=VIEWS.Trainees;
+
+function exportLocalReport(){const rows=[["Trainee","Assignment","Status","Score","Submitted","Notes"],...localData.submissions.map(s=>[s.full_name||"Trainee",localData.assignments.find(a=>a.id===s.assignment_id)?.title||"",s.status,s.score??"",s.ts,s.notes||""])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");downloadText("PipingMentor_AI_Progress_Report.csv",csv,"text/csv") }
+function drawing(a,id){if(a.error)return `<p class="warn">${esc(a.error)}</p>`;const pg=a.pages||[],v=a.vision||{};
+ return `${pg.length?`<p class="muted">${a.page_count} page(s)${a.truncated?", first 30 read":""}. Digital text is read directly; OCR is added for pages with little text.</p><table><tr><th>Page</th><th>Text source</th><th>Characters</th><th>Tags</th></tr>${pg.map(p=>`<tr><td>${p.page}</td><td>${esc(p.source)}</td><td>${p.chars}</td><td>${p.tags}</td></tr>`).join("")}</table>`:""}
+ ${a.ocr_available?"":'<p class="warn">OCR is not installed, so scanned pages cannot be read. Digital text and the reading guide still work.</p>'}
+ ${a.tags.length?`<table><tr><th>Tag</th><th>Typical meaning (confirm in the legend)</th><th>Pages</th></tr>${a.tags.map(t=>`<tr><td>${esc(t.tag)}</td><td>${esc(t.hint||"unknown prefix")}</td><td>${esc((t.pages||[]).join(", "))}</td></tr>`).join("")}</table>`:""}${a.lines.length?`<p><b>Line numbers found:</b> ${a.lines.map(l=>esc(l.line)+" (p. "+esc(l.pages.join(", "))+")").join("; ")}</p>`:""}
+ ${v.description?`<div class="card warn"><b>AI interpretation of page ${v.page}. May be wrong, verify with your trainer.</b><p>${esc(v.description)}</p></div>`:`<p class="muted">${a.vision_available?"No AI description yet.":"The vision model is not running, so there is no AI description."}</p>`}
+ ${a.vision_available&&id?`<p>Page for the vision model: <select data-vp="${id}">${Array.from({length:a.page_count||1},(_,i)=>`<option ${v.page==i+1?"selected":""}>${i+1}</option>`).join("")}</select> <button class="alt" data-vz="${id}">Describe this page</button></p>`:""}
+ <h3>How to read this ${esc(a.type)}</h3><ul>${a.guide.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>${a.text?`<details><summary>Text read from the drawing</summary><pre>${esc(a.text)}</pre></details>`:""}`}
+function wireVision(){bar(b=>b.onclick=async()=>{const sel=document.querySelector(`[data-vp="${b.dataset.vz}"]`);b.textContent="Working…";try{await post("drawings/"+b.dataset.vz+"/vision",{page:+sel.value});go()}catch(e){alert(e.message);b.textContent="Describe this page"}},"data-vz")}
+async function planView(){const P=await api("plan");$("#main").innerHTML=`<h2>Roadmap editor</h2><p class="muted">Changes apply to every trainee straight away. Assignments and their deadlines are edited in the Assignments tab.</p>`+P.months.map(m=>`<div class="card"><h3>${esc(m.name)}</h3><input type="date" data-ms="${m.month}" value="${dateInputValue(m.start)}" aria-label="Start date for ${esc(m.name)}"> <button class="alt" data-msv="${m.month}">Save start date</button>`+m.items.map((i,index)=>`<div class="row"><span>${esc(i.title)}${i.assignment_no?' <span class="muted">(assignment)</span>':""}</span><span><button class="alt" data-move-up="${i.id}" ${index===0?"disabled":""} title="Move up" aria-label="Move ${esc(i.title)} up">↑</button> <button class="alt" data-move-down="${i.id}" ${index===m.items.length-1?"disabled":""} title="Move down" aria-label="Move ${esc(i.title)} down">↓</button>${i.assignment_no?"":` <button class="alt" data-ir="${i.id}">Rename</button> Month <select data-im="${i.id}">${[1,2,3,4,5,6].map(n=>`<option ${n==m.month?"selected":""}>${n}</option>`).join("")}</select> <button class="alt" data-id="${i.id}">Remove</button>`}</span></div>`).join("")+`<div class="row"><span><input data-nt="${m.month}" placeholder="New topic for ${esc(m.name)}" style="width:300px"><button data-na="${m.month}">Add topic</button></span></div></div>`).join("");
+ const run=async f=>{try{await f();go()}catch(e){alert(e.message)}};
+ bar(b=>b.onclick=()=>run(()=>patch("plan/months/"+b.dataset.msv,{start:document.querySelector(`[data-ms="${b.dataset.msv}"]`).value})),"data-msv");
+ bar(b=>b.onclick=()=>run(()=>post("roadmap/reorder",{item_id:+b.dataset.moveUp,direction:"up"})),"data-move-up");
+ bar(b=>b.onclick=()=>run(()=>post("roadmap/reorder",{item_id:+b.dataset.moveDown,direction:"down"})),"data-move-down");
+ bar(b=>b.onclick=()=>{const t=prompt("Rename this topic");if(t&&t.trim())run(()=>patch("plan/items/"+b.dataset.ir,{title:t}))},"data-ir");
+ bar(x=>x.onchange=()=>run(()=>patch("plan/items/"+x.dataset.im,{month:+x.value})),"data-im");
+ bar(b=>b.onclick=()=>{if(confirm("Remove this topic? Trainee ticks for it are removed too."))run(()=>api("plan/items/"+b.dataset.id,{method:"DELETE"}))},"data-id");
+ bar(b=>b.onclick=()=>{const i=document.querySelector(`[data-nt="${b.dataset.na}"]`);run(()=>post("plan/items",{month:+b.dataset.na,title:i.value}))},"data-na")}
+function summarySelfCheckView(x){
+ const terms=(arr)=>arr&&arr.length?arr.map(esc).join(", "):"None identified";
+ return `<h3>Private self-review · ${esc(x.reference_document||"")}</h3>
+ <p><b>Method:</b> ${x.method=="ai"?"Local AI with source checks":"Document keyword comparison"} · <b>Key-term coverage:</b> ${x.coverage}%</p>
+ <h4>Key terms covered</h4><p>${terms(x.key_terms_covered)}</p>
+ <h4>Key terms to review</h4><p>${terms(x.key_terms_missing)}</p>
+ <h4>Missing topics / sections</h4><p>${terms(x.missing_sections)}</p>
+ ${x.additional_missing_topics&&x.additional_missing_topics.length?`<h4>Additional topics to consider</h4><ul>${x.additional_missing_topics.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}
+ <h4>Section alignment</h4>${(x.section_alignment||[]).map(v=>`<p>${esc(v.section)}: ${v.coverage}% key-term coverage (${terms(v.covered_terms)})</p>`).join("")}
+ <h4>Alignment notes</h4><ul>${(x.alignment_notes||[]).map(v=>`<li>${esc(v)}</li>`).join("")}</ul>
+ <p class="muted">${esc(x.notice||"Private self-review only; it is not submitted or saved.")}</p>`;
+}
+function wireReview(){bar(b=>b.onclick=async()=>{const sc=prompt("Score out of 100");if(sc===null)return;const c=prompt("Comment for the trainee")||"";try{await patch("summaries/"+b.dataset.sr,{score:+sc,comment:c});go()}catch(e){alert(e.message)}},"data-sr")}
+function take(z){const O=z.kind!="conceptual";$("#main").innerHTML=`<h2>${esc(z.title)}</h2>${z.note?`<p class="muted">${esc(z.note)}</p>`:""}`+z.questions.map((q,i)=>`<div class="card"><p><b>${i+1}. ${esc(q.prompt)}</b></p>${q.kind=="open"?`<textarea id="a${i}" rows="4" placeholder="Write your answer in your own words"></textarea>`:q.options.map((o,j)=>`<label class="ck"><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join("")}<p class="muted">Source: ${cite(q.src)}</p></div>`).join("")+`<button id="sb">Submit answers</button> <button class="alt" id="bk">Back</button><p class="warn" id="sm"></p>`;
+ $("#bk").onclick=go;$("#sb").onclick=async()=>{const a=z.questions.map((q,i)=>{if(q.kind=="open")return $("#a"+i).value;const c=document.querySelector(`input[name=q${i}]:checked`);return c?+c.value:-1});if(a.includes(-1)){$("#sm").textContent="Answer every question first";return}
+  try{const r=await post("assess/"+z.id+"/submit",{answers:a});$("#main").innerHTML=`<h2>Score: ${r.score} of ${r.total}</h2>`+r.detail.map((d,i)=>`<div class="card ${d.ok?"":"warn"}"><p><b>${i+1}. ${esc(d.prompt)}</b></p>`+(d.kind=="open"?`<p>${esc(d.your_answer)}</p><p>${d.points.map(p=>`${p.met?'<span class="ok">✓</span>':"✗"} ${esc(p.point)}`).join("<br>")}</p><p>${esc(d.feedback)}</p><p class="muted">${esc(d.model_answer)}</p>`:`<p>Your answer: ${esc(d.options[d.your])} ${d.ok?'<span class="ok">(correct)</span>':`<br>Correct answer: ${esc(d.options[d.correct])}`}</p><p class="muted">${esc(d.explanation)}</p>`)+`<p class="muted">Source: ${cite(d.src)}</p><button class="alt" data-fl="${d.question_id}">Report a problem with this question</button></div>`).join("")+`<button id="bk2">Back to quizzes</button>`;$("#bk2").onclick=go;flagBtn()}catch(e){$("#sm").textContent=e.message}}}
+boot();
+</script><footer style="max-width:940px;margin:0 auto;padding:0 16px 28px;color:var(--mut);font-size:.82rem">PipingMentor AI · Local edition with document-grounded AI · Data is stored in this browser. Export a backup regularly. The AI Assistant, Summary Comparison and AI Quiz need the local AI server (Start PipingMentor AI.bat). Secure multi-user authentication is not active.</footer></body></html>
